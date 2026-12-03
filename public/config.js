@@ -6,7 +6,7 @@ window.SCU_CONFIG = {
   org: 'Southern California University of Health Sciences',
 
   // Public URL used for the "open on your phone" QR code. Leave blank to use the current page.
-  siteUrl: '',
+  siteUrl: 'https://scu-whole-health.netlify.app/',
 
   study: {
     title: 'Vicarious massage',
