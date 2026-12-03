@@ -10,6 +10,26 @@ function selectInGroup(el) {
 function pageHead(title, sub = '') {
   return `<header class="page-head"><h1>${esc(title)}</h1>${sub ? `<p class="lede">${sub}</p>` : ''}</header>`;
 }
+/* Anchored 1-5 rating with growth glyphs, shared by onboarding and My Circle ratings. */
+function growthScale(a, { kind = 'now', value = null, act }) {
+  return `<div class="gs" role="radiogroup" aria-label="${esc(a.name)}, ${kind === 'want' ? 'where I want to be' : 'now'}">${[1, 2, 3, 4, 5].map(i => `<button role="radio" aria-checked="${value === i}" class="${value && i <= value ? 'is-grown' : ''}" aria-label="${i}, ${C.ratingLabels[i]}" data-act="${act}" data-area="${a.id}" data-kind="${kind}" data-v="${i}">${plantSVG(i)}<span class="gs-num">${i}</span></button>`).join('')}</div>`;
+}
+function rateArea(a, scales) {
+  const two = scales.length > 1;
+  return `<section class="rate-area" data-rate-area="${a.id}" style="--pc:${areaColor(a)}" aria-labelledby="ra-${a.id}">
+    <div class="ra-head">${areaGlyph(a.id, 40)}<h2 id="ra-${a.id}">${esc(a.name)}</h2></div>
+    <p class="ra-explain">${esc(a.explain || a.desc)}</p>
+    ${a.examples ? `<p class="ra-examples">${esc(a.examples)}</p>` : ''}
+    <p class="ra-q">${esc(a.prompt)}</p>
+    ${scales.map((sc, i) => `${two ? `<div class="rate-q">${sc.kind === 'want' ? 'Where I want to be' : 'Now'}</div>` : ''}${growthScale(a, sc)}${i === 0 && a.anchors ? `<div class="gs-anchors"><span><b>Struggling</b>${esc(a.anchors[0])}</span><span><b>Thriving</b>${esc(a.anchors[1])}</span></div>` : ''}`).join('')}
+  </section>`;
+}
+function growTo(el) {
+  const g = el.closest('.gs'); if (!g) return;
+  const v = +el.dataset.v;
+  $$('button', g).forEach(b => { b.classList.toggle('is-grown', +b.dataset.v <= v); b.classList.remove('pop'); });
+  void el.offsetWidth; el.classList.add('pop');
+}
 function backLink(to, label) { return `<a class="back" href="#/${to}">${icon('back')}${esc(label)}</a>`; }
 function quoteOfDay(d = new Date()) { const q = C.quotes; return q[(dayOfYear(d) + d.getFullYear()) % q.length]; }
 function quoteHTML(q) {
@@ -267,7 +287,8 @@ function viewArea({ id }) {
   const services = C.services.filter(s => s.areas.includes(id));
   const note = communityNote(id);
   const html = `${backLink('circle', 'My Circle')}
-   <div class="area-hero">${areaGlyph(id, 84)}<div><h1 style="margin:0 0 6px">${esc(a.name)}</h1><p class="muted" style="margin:0">${esc(a.desc)}</p></div></div>
+   <div class="area-hero">${areaGlyph(id, 84)}<div><h1 style="margin:0 0 6px">${esc(a.name)}</h1><p class="muted" style="margin:0">${esc(a.explain || a.desc)}</p></div></div>
+   ${a.examples ? `<p class="ra-examples">${esc(a.examples)}</p>` : ''}
    <section class="rate-block"><h3>${esc(a.prompt)}</h3>${r ? `<p>Your last rating: ${r.now} of 5, ${esc(C.ratingLabels[r.now].toLowerCase())}. Hoping for ${r.want}.</p>` : '<p>You haven’t rated this area yet.</p>'}<a class="btn ghost small" href="#/circle/assess">${r ? 'Update ratings' : 'Rate my areas'}</a></section>
    <section class="block"><h2>My practices here</h2>${mine.length ? `<ul class="practice-list">${mine.map(p => practiceRow(p, !!L.done[p.id])).join('')}</ul>` : '<p class="muted">No daily practices in this area yet.</p>'}
      ${libs.length ? `<h3 style="margin-top:22px">Add a practice</h3><div class="chips">${libs.map(p => `<button class="chip" data-act="add-practice" data-lib="${p.id}">${icon('plus')}${esc(p.name)}</button>`).join('')}</div>` : ''}</section>
@@ -297,13 +318,11 @@ function viewAssess() {
   const last = latestAssessment();
   if (!ASSESS) { ASSESS = {}; AREAS.forEach(a => { const r = last && last.ratings[a.id]; ASSESS[a.id] = { now: r ? r.now : null, want: r ? r.want : null }; }); }
   const html = `${backLink('circle', 'My Circle')}${pageHead('How are things in each area?', 'There are no right answers. Rate where you are now, then where you would like to be, from 1 (struggling) to 5 (thriving).')}
-   ${AREAS.map((a, i) => `<div class="assess-item" style="--pc:${areaColor(a)}"><h2><span class="dot"></span>${esc(a.name)}</h2><p class="small muted" style="margin:0 0 4px">${esc(a.prompt)}</p>
-     <div class="rate-q">Now</div>${segHTML(a.id, 'now', ASSESS[a.id].now, i === 0)}
-     <div class="rate-q">Where I want to be</div>${segHTML(a.id, 'want', ASSESS[a.id].want, false)}</div>`).join('')}
+   ${AREAS.map(a => rateArea(a, [{ kind: 'now', value: ASSESS[a.id].now, act: 'seg' }, { kind: 'want', value: ASSESS[a.id].want, act: 'seg' }])).join('')}
    <div class="btn-row" style="margin-top:24px"><button class="btn primary" data-act="assess-save">Save my Circle</button><a class="btn quiet" href="#/circle" data-act="assess-cancel">Cancel</a></div>`;
   return { title: 'Rate my areas', html };
 }
-ACT.seg = el => { const { area, kind } = el.dataset; ASSESS[area][kind] = +el.dataset.v; selectInGroup(el); };
+ACT.seg = el => { const { area, kind } = el.dataset; ASSESS[area][kind] = +el.dataset.v; selectInGroup(el); growTo(el); };
 ACT['assess-cancel'] = () => { ASSESS = null; go('circle'); };
 ACT['assess-save'] = () => {
   const ratings = {};
@@ -875,21 +894,34 @@ function viewOnboarding() {
   if (s === 1) body = `<p class="flow-kicker">Step 1 of 3</p><h1>What do you want your health for?</h1><p class="lede">Choose any that fit, or write your own. This becomes the center of your Circle.</p>
     <div class="chips">${C.whyChips.map(c => `<button class="chip" aria-pressed="${OB.chips.includes(c)}" data-act="ob-chip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <label class="field"><span>In your own words</span><textarea id="ob-text" placeholder="For example: I want the energy to keep up with my kids and feel calm at work.">${esc(OB.text)}</textarea></label>`;
-  if (s === 2) body = `<p class="flow-kicker">Step 2 of 3</p><h1>How are things right now?</h1><p class="lede">A quick gut check for each area, from 1 (struggling) to 5 (thriving). You can refine this anytime.</p>
-    ${AREAS.map(a => `<div class="ob-rate" style="--pc:${areaColor(a)}"><h2><span class="dot"></span>${esc(a.name)}</h2><div class="seg" role="radiogroup" aria-label="${esc(a.name)}">${[1, 2, 3, 4, 5].map(i => `<button role="radio" aria-checked="${OB.ratings[a.id] === i}" aria-label="${i}, ${C.ratingLabels[i]}" data-act="ob-rate" data-area="${a.id}" data-v="${i}">${i}</button>`).join('')}</div></div>`).join('')}`;
+  if (s === 2) body = `<p class="flow-kicker">Step 2 of 3</p><h1>How are things right now?</h1><p class="lede">Rate each area from 1, struggling, to 5, thriving. Go with your gut. There are no right answers, and you can change these anytime.</p>
+    ${AREAS.map(a => rateArea(a, [{ kind: 'now', value: OB.ratings[a.id] || null, act: 'ob-rate' }])).join('')}`;
   if (s === 3) body = `<p class="flow-kicker">Step 3 of 3</p><h1>Pick up to three daily practices</h1><p class="lede">Small and repeatable wins. ${Object.keys(OB.ratings).length === 8 ? 'These start with the areas you rated lowest.' : 'Here are a few good places to start.'}</p>
     <div class="chips">${obSuggestions().map(p => `<button class="chip" aria-pressed="${OB.picks.includes(p.id)}" data-act="ob-pick" data-v="${p.id}" style="--pc:${areaColor(AREA[p.area])}"><span class="dot"></span>${esc(p.name)}</button>`).join('')}</div>`;
   const actions = s === 0
     ? '<button class="btn quiet" data-act="enter-demo">Explore with sample data</button><button class="btn primary" data-act="ob-next">Get started</button>'
-    : `<button class="btn quiet" data-act="ob-back">Back</button><span class="btn-row">${s === 2 ? '<button class="btn quiet" data-act="ob-skip">Skip</button>' : ''}<button class="btn primary" data-act="ob-next">${s === 3 ? 'Start my day' : 'Continue'}</button></span>`;
-  return { title: 'Welcome', html: `<div class="ob">${prog}${body}<div class="ob-actions">${actions}</div></div>`, mount(root) { if (s === 0) bloom($('#ob-ros', root)); } };
+    : `<button class="btn quiet" data-act="ob-back">Back</button><span class="btn-row">${s === 2 ? `<span class="ob-count" id="ob-count" aria-live="polite">${Object.keys(OB.ratings).length} of 8 rated</span><button class="btn quiet" data-act="ob-skip">Skip</button>` : ''}<button class="btn primary" data-act="ob-next">${s === 3 ? 'Start my day' : 'Continue'}</button></span>`;
+  return { title: 'Welcome', html: `<div class="ob">${prog}${body}<div class="ob-actions${s === 2 ? ' is-sticky' : ''}">${actions}</div></div>`, mount(root) { if (s === 0) bloom($('#ob-ros', root)); } };
 }
 function obCapture() { const n = $('#ob-name'); if (n) OB.name = n.value.trim(); const t = $('#ob-text'); if (t) OB.text = t.value.trim(); }
-ACT['ob-next'] = () => { obCapture(); if (OB.step < 3) { OB.step++; render(); } else finishOnboarding(); };
+ACT['ob-next'] = () => {
+  obCapture();
+  if (OB.step === 2) {
+    const n = Object.keys(OB.ratings).length;
+    if (n > 0 && n < 8) {
+      const first = AREAS.find(a => !OB.ratings[a.id]);
+      toast(`Rate ${first.name} too, or tap Skip`);
+      const el = document.querySelector(`[data-rate-area="${first.id}"]`);
+      if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+  }
+  if (OB.step < 3) { OB.step++; render(); } else finishOnboarding();
+};
 ACT['ob-back'] = () => { obCapture(); OB.step = Math.max(0, OB.step - 1); render(); };
 ACT['ob-skip'] = () => { OB.ratings = {}; OB.step = 3; render(); };
 ACT['ob-chip'] = el => { const v = el.dataset.v, i = OB.chips.indexOf(v); if (i >= 0) OB.chips.splice(i, 1); else OB.chips.push(v); el.setAttribute('aria-pressed', String(i < 0)); };
-ACT['ob-rate'] = el => { OB.ratings[el.dataset.area] = +el.dataset.v; selectInGroup(el); };
+ACT['ob-rate'] = el => { OB.ratings[el.dataset.area] = +el.dataset.v; selectInGroup(el); growTo(el); setText('#ob-count', `${Object.keys(OB.ratings).length} of 8 rated`); };
 ACT['ob-pick'] = el => {
   const v = el.dataset.v, i = OB.picks.indexOf(v);
   if (i >= 0) { OB.picks.splice(i, 1); el.setAttribute('aria-pressed', 'false'); return; }

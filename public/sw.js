@@ -1,5 +1,5 @@
 /* SCU Whole Health service worker: offline app shell. Bump VERSION when you deploy changes. */
-const VERSION = 'scu-wh-1.1.0';
+const VERSION = 'scu-wh-1.2.0';
 const SHELL = ['./', './index.html', './app.css', './config.js', './content.js', './core.js', './views.js', './study.js', './main.js',
   './manifest.webmanifest', './brand/scu-horizontal-blue.png', './brand/scu-horizontal-white.png', './brand/scu-horizontal-tagline-blue.png', './brand/scu-stacked-blue.png', './brand/scu-stacked-white.png', './vendor/qrcode.js', './icons/favicon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './fonts/lato-400.woff2', './fonts/lato-400-italic.woff2', './fonts/lato-700.woff2', './fonts/lato-900.woff2', './fonts/newsreader.woff2', './fonts/newsreader-italic.woff2'];

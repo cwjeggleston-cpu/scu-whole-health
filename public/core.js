@@ -1,7 +1,7 @@
 'use strict';
 /* SCU Whole Health — core: config, state, utilities, router, sound, shared components. */
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 /* ---------- Config ---------- */
 const DEFAULT_CONFIG = {
@@ -309,6 +309,22 @@ function setPetal(svg, areaId, level) {
   if (!svg) return;
   const p = svg.querySelector(`.petal[data-area="${areaId}"] .petal-fill`);
   if (p) tweenScale(p, petalScale(level), 650);
+}
+/* Growth glyphs for the 1-5 rating scale: seed, sprout, seedling, leafy, bloom. */
+function plantSVG(level) {
+  const leaf = (y, dir, s) => { const d = dir * s; return `<path class="pl-leaf" d="M16 ${y}c${(-0.55 * d).toFixed(2)} 0 ${(-0.95 * d).toFixed(2)} ${(-0.3 * s).toFixed(2)} ${(-1.02 * d).toFixed(2)} ${(-0.78 * s).toFixed(2)}c${(0.55 * d).toFixed(2)} 0 ${(0.95 * d).toFixed(2)} ${(0.3 * s).toFixed(2)} ${(1.02 * d).toFixed(2)} ${(0.78 * s).toFixed(2)}z"/>`; };
+  const stem = top => `<path class="pl-stem" d="M16 27.5V${top}"/>`;
+  let g = '<path class="pl-soil" d="M6.5 27.5h19"/>';
+  if (level === 1) g += '<ellipse class="pl-leaf" cx="16" cy="24.7" rx="3.4" ry="2.4" transform="rotate(-14 16 24.7)"/>';
+  if (level === 2) g += stem(21) + leaf(21.6, 1, 5.6) + leaf(20.6, -1, 5.6);
+  if (level === 3) g += stem(15) + leaf(21.4, 1, 7.4) + leaf(18.4, -1, 7.4);
+  if (level === 4) g += stem(9) + leaf(23, 1, 7.6) + leaf(20.2, -1, 7.6) + leaf(15.6, 1, 6) + leaf(13, -1, 6) + leaf(9.6, 1, 4.4);
+  if (level === 5) {
+    g += stem(12) + leaf(23.4, 1, 7.6) + leaf(20.4, -1, 7.6) + leaf(16.6, 1, 5.6);
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; g += `<circle class="pl-petal" cx="${(16 + 3.5 * Math.sin(t)).toFixed(2)}" cy="${(8.6 - 3.5 * Math.cos(t)).toFixed(2)}" r="2.35"/>`; }
+    g += '<circle cx="16" cy="8.6" r="2.2" fill="#FFC730"/>';
+  }
+  return `<svg class="plant" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${g}</svg>`;
 }
 function areaGlyph(areaId, size = 38) {
   const idx = AREAS.findIndex(a => a.id === areaId);
