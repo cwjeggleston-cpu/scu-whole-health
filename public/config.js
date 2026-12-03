@@ -43,7 +43,7 @@ window.SCU_CONFIG = {
   },
 
   reviewer: {
-    demoName: 'Alex',
+    demoName: 'Zia',
     // In reviewer mode the 10-minute film plays in this many seconds.
     fastForwardSec: 30
   }
