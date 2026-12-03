@@ -1,0 +1,16 @@
+{
+  "name": "scu-whole-health",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SCU Whole Health: a daily whole-person health companion and the Vicarious Massage research preview.",
+  "scripts": {
+    "preview": "python3 tools/build-preview.py"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
