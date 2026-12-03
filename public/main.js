@@ -65,12 +65,12 @@ function applyDisplay() {
 function renderShell() {
   const demo = MODE === 'demo';
   $('#app').innerHTML = `${demo ? `<div class="demo-banner">Reviewer mode, showing sample data for ${esc(CFG.reviewer.demoName)} <button data-act="exit-demo">Exit</button></div>` : ''}
-   <header class="topbar"><a class="brand" href="#/today" aria-label="${esc(CFG.appName)}, home">${brandMark()}<span class="brand-name">${esc(CFG.appName)}</span></a>
+   <header class="topbar"><a class="brand" href="#/today" aria-label="${esc(CFG.appName)}, home">${scuLogo('horizontal')}</a>
      <button class="calm-pill" data-act="breathe" data-pattern="box"><span class="breath-dot"></span>Calm now</button><a class="icon-btn" href="#/settings" aria-label="Settings">${icon('settings')}</a></header>
-   <nav class="rail" aria-label="Main"><a class="brand" href="#/today">${brandMark()}<span><span class="brand-name">${esc(CFG.appName)}</span><span class="brand-sub">${esc(CFG.org)}</span></span></a>
+   <nav class="rail" aria-label="Main"><a class="brand rail-brand" href="#/today" aria-label="${esc(CFG.appName)}, home">${scuLogo('stacked')}<span class="app-name">${esc(CFG.appName.replace(/^SCU\s+/, ''))}</span></a>
      <div class="rail-nav">${NAV.map(n => `<a class="rail-link" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}${esc(n.rail || n.label)}</a>`).join('')}<div class="rail-sep"></div>${RAIL_EXTRA.map(n => `<a class="rail-link" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}${esc(n.label)}</a>`).join('')}</div>
      <button class="calm-big" data-act="breathe" data-pattern="box"><span class="breath-dot"></span><span>Calm now<small>One minute of box breathing</small></span></button>
-     <div class="rail-foot">Provided by ${esc(CFG.org)}. General wellness information, not medical advice.</div></nav>
+     <div class="rail-foot">General wellness information, not medical advice. In crisis, call or text 988.</div></nav>
    <main id="view" tabindex="-1"></main>
    <aside class="aside" id="aside" aria-label="Share and tour"></aside>
    <nav class="tabbar" aria-label="Main">${NAV.map(n => `<a class="tab" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}<span>${esc(n.label)}</span></a>`).join('')}</nav>
@@ -253,7 +253,7 @@ if (window.matchMedia) {
 function boot() {
   const q = new URLSearchParams(location.search);
   if ((q.get('demo') === '1' || q.get('reviewer') === '1') && MODE !== 'demo') { MODE = 'demo'; Store.write(KEYS.mode, 'demo'); S = buildDemoState(); saveNow(); Store.remove(KEYS.seen); }
-  if (MODE === 'demo' && S.builtOn !== dkey()) { S = buildDemoState(); saveNow(); }
+  if (MODE === 'demo' && (S.builtOn !== dkey() || S.profile.name !== CFG.reviewer.demoName)) { S = buildDemoState(); saveNow(); }
   applyDisplay(); renderShell(); render(); flushQueue();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.SCU_PREVIEW) {
     const reg = () => navigator.serviceWorker.register('sw.js').catch(() => {});

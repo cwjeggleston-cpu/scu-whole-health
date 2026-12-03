@@ -766,3 +766,18 @@ html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-mo
   main#view { max-width: none; padding: 0; }
   .snapshot section { break-inside: avoid; }
 }
+
+/* ---------- Official SCU logo ---------- */
+.scu-logo { display: block; line-height: 0; flex: none; }
+.scu-logo img { display: block; width: 100%; height: auto; }
+.scu-logo .logo-dark { display: none; }
+:root[data-dark="1"] .scu-logo .logo-light { display: none; }
+:root[data-dark="1"] .scu-logo .logo-dark { display: block; }
+.topbar .scu-logo { width: min(188px, calc(100vw - 218px)); }
+.rail .rail-brand { flex-direction: column; align-items: flex-start; gap: 0; padding: 4px 10px 22px; }
+.rail .rail-brand .scu-logo { width: 172px; }
+.rail .app-name { display: block; font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.1; color: var(--ink); margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--gold); }
+.ob-logo { width: 176px; margin: 2px 0 4px; }
+.page-logo { width: min(100%, 360px); margin: 10px 0 22px; }
+.snapshot-logo { width: min(100%, 300px); margin: 4px 0 16px; }
+@media print { .scu-logo .logo-dark { display: none !important; } .scu-logo .logo-light { display: block !important; } }

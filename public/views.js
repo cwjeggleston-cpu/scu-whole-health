@@ -73,8 +73,8 @@ function viewToday() {
   <section class="block" id="ci-wrap">${checkinBlock(L)}</section>
   <section class="block" aria-labelledby="pr-h"><div class="block-head"><h2 id="pr-h">Today’s practices</h2><a class="quiet-link" href="#/practices">Edit</a></div>${practicesList(L)}</section>
   <section class="words" aria-label="Words for today">${quoteHTML(quoteOfDay())}</section>
-  ${studyFeature()}
-  <section class="block reflection" id="rf-wrap">${reflectionBlock(L)}</section>`;
+  <section class="block reflection" id="rf-wrap">${reflectionBlock(L)}</section>
+  ${studyFeature()}`;
   return {
     title: 'Today', html,
     mount(root) { if (!bloomedToday) { bloom($('#today-ros', root)); bloomedToday = true; } refreshCI(); }
@@ -740,7 +740,7 @@ function viewSnapshot() {
   }
   const avgMood = checkins.length ? round1(checkins.reduce((a, c) => a + c.mood, 0) / checkins.length) : null;
   const html = `<div class="no-print">${backLink('care', 'Find care')}</div>
-   <article class="snapshot"><header class="page-head"><p class="faint small">${esc(CFG.appName)}, prepared ${esc(fmt.medium(new Date()))}</p><h1>${S.profile.name ? esc(S.profile.name) + '’s' : 'My'} whole health snapshot</h1><p class="muted">Share this with your clinician so your visit starts with what matters to you.</p></header>
+   <article class="snapshot"><header class="page-head">${scuLogo('tagline', 'snapshot-logo')}<p class="faint small">${esc(CFG.appName)}, prepared ${esc(fmt.medium(new Date()))}</p><h1>${S.profile.name ? esc(S.profile.name) + '’s' : 'My'} whole health snapshot</h1><p class="muted">Share this with your clinician so your visit starts with what matters to you.</p></header>
    <section class="block"><h2>What I want my health for</h2><p class="why-text">${esc(whyLine() || 'Not written yet.')}</p>${C.mapPrompts.map(m => (S.profile.map || {})[m.id] ? `<p><b>${esc(m.label)}</b><br>${esc(S.profile.map[m.id])}</p>` : '').join('')}</section>
    <section class="block"><h2>My Circle of Health</h2>${last ? `<table class="approach"><thead><tr><th>Area</th><th>Now</th><th>Hoping for</th></tr></thead><tbody>${AREAS.map(a => `<tr><td>${esc(a.name)}</td><td>${last.ratings[a.id].now} of 5</td><td>${last.ratings[a.id].want} of 5</td></tr>`).join('')}</tbody></table><p class="small faint">Rated ${esc(fmt.medium(new Date(last.at)))}</p>` : '<p class="muted">Not rated yet.</p>'}</section>
    <section class="block"><h2>The last two weeks</h2><ul><li>Daily practices completed: ${possible ? Math.round(doneCount / possible * 100) + '%' : 'none set up'}</li><li>Check-ins: ${checkins.length}${avgMood ? `, average mood ${avgMood} of 5` : ''}</li><li>Calm practice: ${Math.round(calmMin)} minutes</li></ul></section>
@@ -828,7 +828,7 @@ ACT['reset-demo'] = () => { S = buildDemoState(); saveNow(); bloomedToday = fals
 
 /* ================= ABOUT & PRIVACY ================= */
 function viewAbout() {
-  const html = `${pageHead('What is Whole Health?', 'Reimagining what healthcare can be.')}
+  const html = `${scuLogo('tagline', 'page-logo')}${pageHead('What is Whole Health?', 'Reimagining what healthcare can be.')}
    <div class="measure"><p>Whole health is about comprehensive well-being, not merely the absence of illness. It asks clinicians to consider the physical along with the mental, spiritual, socioeconomic, relational, environmental and systems-level factors that shape a person’s health.</p>
    <p>It starts with what matters most to you and what you want your health <em>for</em>, then engages you in building and pursuing a plan to get there, body, mind and spirit, so you can lead your fullest, most meaningful life.</p>
    <p>The need is urgent. The United States spends more on healthcare than any other developed country, with significantly worse outcomes. Leaders from the U.S. Surgeon General to the National Institutes of Health and the National Academies are calling for a more effective, affordable and humane approach.</p></div>
@@ -867,7 +867,7 @@ function viewOnboarding() {
   const s = OB.step, steps = 4;
   const prog = `<div class="ob-steps" aria-hidden="true">${Array.from({ length: steps }, (_, i) => `<span class="${i < s ? 'is-done' : i === s ? 'is-now' : ''}"></span>`).join('')}</div>`;
   let body = '';
-  if (s === 0) body = `<div class="ob-org">${brandMark()}<span>${esc(CFG.org)}</span></div>
+  if (s === 0) body = `${scuLogo('stacked', 'ob-logo')}
     <div class="ob-ros">${rosetteSVG({ values: { mind: .8, body: .7, surroundings: .55, relationships: .9, food: .6, rest: .75, skills: .5, spirit: .85 }, id: 'ob-ros', interactive: false, title: 'The Circle of Health' })}</div>
     <h1 class="display">Whole health starts with what matters to you.</h1>
     <p class="lede">A few minutes a day to notice and care for every part of your well-being: body, mind and spirit.</p>

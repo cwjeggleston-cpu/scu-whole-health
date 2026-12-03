@@ -67,7 +67,7 @@ Example export: `curl -H "Authorization: Bearer $TOKEN" https://YOUR-SITE.netlif
 - SCU Health phone, hours and appointment link in `config.js`. The site lists several numbers; the scheduling banner number is used. A Tustin location also appears on scuhealth.org and is not listed in the app.
 - Skill wording, especially Ayurveda, acupressure and self-massage, reviewed by SCU faculty.
 - Consent language and escalation thresholds reviewed by the SCU IRB.
-- Brand usage with SCU Marketing. The app uses SCU's palette and Lato typeface from scuhs.edu and an original rosette mark rather than the official logo.
+- Brand usage with SCU Marketing. The app uses the official SCU logo files in `public/brand` (blue on light screens, white in dark mode), plus SCU's palette and Lato typeface. The blue horizontal lockup without a tagline was cropped from the tagline file; replace it with an official file if Marketing has one.
 
 ## Single-file preview
 

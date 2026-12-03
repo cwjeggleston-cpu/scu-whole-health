@@ -23,6 +23,7 @@ def inline(m):
     return '<script>\n/* ' + m.group(1) + ' */\n' + js + '\n</script>'
 
 html = re.sub(r'<script src="([^"]+\.js)"></script>', inline, html)
+html = re.sub(r'brand/([\w.-]+\.png)', lambda m: 'data:image/png;base64,' + base64.b64encode((PUB / 'brand' / m.group(1)).read_bytes()).decode(), html)
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(html, encoding='utf-8')
 print(f'Wrote {OUT} ({OUT.stat().st_size / 1024:.0f} KB)')

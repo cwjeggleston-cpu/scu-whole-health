@@ -1,7 +1,7 @@
 'use strict';
 /* SCU Whole Health — core: config, state, utilities, router, sound, shared components. */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 /* ---------- Config ---------- */
 const DEFAULT_CONFIG = {
@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
     appointmentUrl: 'https://scuhealth.org/contact/', servicesUrl: 'https://scuhealth.org/services/',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=16200+Amber+Valley+Drive+Whittier+CA+90604'
   },
-  reviewer: { demoName: 'Alex', fastForwardSec: 30 }
+  reviewer: { demoName: 'Zia', fastForwardSec: 30 }
 };
 function deepMerge(a, b) {
   const out = Array.isArray(a) ? a.slice() : Object.assign({}, a);
@@ -318,6 +318,16 @@ function areaGlyph(areaId, size = 38) {
     g += `<path d="${PETAL_D}" transform="translate(150 150) rotate(${i * 45})" fill="${areaColor(a)}" fill-opacity="${on ? .9 : .12}"/>`;
   });
   return `<svg class="row-glyph" viewBox="0 0 300 300" width="${size}" height="${size}" aria-hidden="true">${g}<circle cx="150" cy="150" r="22" style="fill:var(--gold)"/></svg>`;
+}
+/* Official SCU logo files (public/brand). Blue on light surfaces, white on dark. */
+const LOGO = {
+  horizontal: ['brand/scu-horizontal-blue.png', 'brand/scu-horizontal-white.png'],
+  tagline: ['brand/scu-horizontal-tagline-blue.png', 'brand/scu-horizontal-white.png'],
+  stacked: ['brand/scu-stacked-blue.png', 'brand/scu-stacked-white.png']
+};
+function scuLogo(kind = 'horizontal', cls = '') {
+  const [light, dark] = LOGO[kind] || LOGO.horizontal;
+  return `<span class="scu-logo ${cls}"><img class="logo-light" src="${light}" alt="Southern California University of Health Sciences"><img class="logo-dark" src="${dark}" alt="" aria-hidden="true"></span>`;
 }
 function brandMark(cls = 'brand-mark') {
   let g = '';
