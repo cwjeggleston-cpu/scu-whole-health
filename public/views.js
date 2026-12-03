@@ -19,7 +19,6 @@ function rateArea(a, scales) {
   return `<section class="rate-area" data-rate-area="${a.id}" style="--pc:${areaColor(a)}" aria-labelledby="ra-${a.id}">
     <div class="ra-head">${areaGlyph(a.id, 40)}<h2 id="ra-${a.id}">${esc(a.name)}</h2></div>
     <p class="ra-explain">${esc(a.explain || a.desc)}</p>
-    ${a.examples ? `<p class="ra-examples">${esc(a.examples)}</p>` : ''}
     <p class="ra-q">${esc(a.prompt)}</p>
     ${scales.map((sc, i) => `${two ? `<div class="rate-q">${sc.kind === 'want' ? 'Where I want to be' : 'Now'}</div>` : ''}${growthScale(a, sc)}${i === 0 && a.anchors ? `<div class="gs-anchors"><span><b>Struggling</b>${esc(a.anchors[0])}</span><span><b>Thriving</b>${esc(a.anchors[1])}</span></div>` : ''}`).join('')}
   </section>`;
