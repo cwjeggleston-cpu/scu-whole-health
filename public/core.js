@@ -1,7 +1,7 @@
 'use strict';
 /* SCU Whole Health — core: config, state, utilities, router, sound, shared components. */
 
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.3.0';
 
 /* ---------- Config ---------- */
 const DEFAULT_CONFIG = {

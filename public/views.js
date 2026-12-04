@@ -245,10 +245,82 @@ function areaRow(a, last) {
   const r = last ? last.ratings[a.id] : null;
   return `<li><a class="row" href="#/circle/area/${a.id}">${areaGlyph(a.id)}<span class="row-main"><span class="row-title">${esc(a.name)}</span><span class="row-sub">${esc(a.prompt)}</span></span>${r ? pipsHTML(r.now, r.want, areaColor(a)) : ''}${icon('chev', 'chev')}</a></li>`;
 }
+/* ---- Your rhythm: six-week calendar, each day a tiny Circle flower ---- */
+let RHYTHM_END = null;
+function weekEnd(d) { const x = fromKey(dkey(d)); x.setDate(x.getDate() + (6 - x.getDay())); return x; }
+function dayFlower(k) {
+  const lv = petalLevels(k); let g = '', any = false;
+  AREAS.forEach((a, i) => {
+    const v = lv[a.id]; if (v >= 0.5) any = true;
+    const op = v >= 0.5 ? 0.92 : v > 0 ? 0.38 : 0;
+    g += `<path d="${PETAL_D}" transform="translate(150 150) rotate(${i * 45})" style="fill:${op ? areaColor(a) : 'var(--line)'}" fill-opacity="${op || 0.5}"/>`;
+  });
+  return `<svg class="day-flower" viewBox="0 0 300 300" aria-hidden="true">${g}<circle cx="150" cy="150" r="28" style="fill:${any ? '#FFC730' : 'var(--line)'}"/></svg>`;
+}
+function rhythmStats() {
+  const born = fromKey(dkey(new Date(S.createdAt))), today = fromKey(dkey());
+  let days = 0, tended = 0, run = 0, best = 0;
+  for (let d = new Date(born); d <= today && days < 4000; d = addDays(d, 1)) {
+    days++;
+    if (tendedCount(dkey(d)) > 0) { tended++; run++; best = Math.max(best, run); } else run = 0;
+  }
+  return { days, tended, best };
+}
+function rhythmBlock() {
+  const maxEnd = weekEnd(new Date()), bornK = dkey(new Date(S.createdAt)), todayK = dkey();
+  const end = RHYTHM_END && RHYTHM_END <= maxEnd ? RHYTHM_END : maxEnd, start = addDays(end, -41);
+  const st = rhythmStats();
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const date = addDays(start, i), k = dkey(date);
+    const label = (i === 0 || date.getDate() === 1) ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : String(date.getDate());
+    if (k > todayK || k < bornK) { cells += `<span class="cal-cell is-off" aria-hidden="true"><span class="cal-num">${esc(label)}</span></span>`; continue; }
+    const n = tendedCount(k);
+    cells += `<button class="cal-cell${k === todayK ? ' is-today' : ''}" data-act="rhythm-day" data-k="${k}" aria-label="${esc(fmt.long(date))}: ${n} of 8 areas tended"><span class="cal-num">${esc(label)}</span>${dayFlower(k)}</button>`;
+  }
+  const sum = st.days <= 1
+    ? 'This is day one. Each day’s flower fills in as you care for different areas.'
+    : `You tended at least one area on <b>${st.tended} of ${st.days}</b> days since you started.${st.best > 1 ? ` Longest run: <b>${st.best} days</b> in a row.` : ''}`;
+  return `<div class="block-head"><h2>Your rhythm</h2><div class="cal-nav"><button class="icon-btn" data-act="rhythm-shift" data-dir="-1" aria-label="Earlier weeks" ${start > fromKey(bornK) ? '' : 'disabled'}>${icon('back')}</button><span class="cal-title">${esc(fmt.short(start))} – ${esc(fmt.short(end))}</span><button class="icon-btn" data-act="rhythm-shift" data-dir="1" aria-label="Later weeks" ${end < maxEnd ? '' : 'disabled'}>${icon('chev')}</button></div></div>
+   <p class="muted rhythm-sum">${sum}</p>
+   <div class="cal" role="group" aria-label="Daily rhythm, ${esc(fmt.short(start))} to ${esc(fmt.short(end))}">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => `<span class="cal-wd" aria-hidden="true">${w}</span>`).join('')}${cells}</div>
+   <p class="small faint cal-key">Each flower shows the areas you tended that day. Tap a day to see what you did.</p>`;
+}
+ACT['rhythm-shift'] = el => {
+  const maxEnd = weekEnd(new Date()), cur = RHYTHM_END && RHYTHM_END <= maxEnd ? RHYTHM_END : maxEnd;
+  RHYTHM_END = addDays(cur, 42 * (+el.dataset.dir || 0)); if (RHYTHM_END > maxEnd) RHYTHM_END = maxEnd;
+  const r = $('#rhythm'); if (r) r.innerHTML = rhythmBlock();
+};
+function calmLabel(c) {
+  if (c.type === 'breath') return `${(PATTERNS[c.id] || { name: 'Breathing' }).name}, ${Math.max(1, Math.round(c.sec / 60))} min`;
+  if (c.type === 'meditation') return `${(MED[c.id] || { title: 'Guided' }).title} meditation, ${Math.max(1, Math.round(c.sec / 60))} min`;
+  if (c.type === 'sounds') return `Nature sounds, ${Math.max(1, Math.round(c.sec / 60))} min`;
+  if (c.type === 'grounding') return '5-4-3-2-1 grounding';
+  return 'Calm practice';
+}
+ACT['rhythm-day'] = el => {
+  const k = el.dataset.k, L = peekLog(k), lv = petalLevels(k), n = tendedCount(k), date = fromKey(k);
+  const li = (color, text) => `<li style="--pc:${color}"><span class="dot"></span>${esc(text)}</li>`;
+  const done = Object.keys(L.done || {}).filter(id => L.done[id]).map(id => S.practices.find(x => x.id === id) || LIB[id]).filter(Boolean);
+  const sec = (title, body) => body ? `<div class="day-sec"><h3>${title}</h3>${body}</div>` : '';
+  let body = '';
+  if (L.checkin) {
+    const m = (C.moods.find(x => x.v === L.checkin.mood) || { label: '' }).label.toLowerCase(), a = AREA[L.checkin.area];
+    body += sec('Check-in', `<p>Felt ${esc(m)}${L.checkin.stress != null ? ' ' + esc(STRESS_PHRASE[L.checkin.stress]) : ''}${a ? `, and chose to tend ${esc(a.name)}` : ''}.</p>`);
+  }
+  body += sec('Practices', done.length ? `<ul class="day-list">${done.map(p => li(areaColor(AREA[p.area] || AREAS[0]), p.name)).join('')}</ul>` : '');
+  body += sec('Calm', (L.calm || []).length ? `<ul class="day-list">${L.calm.map(c => li(areaColor(AREA[c.area] || AREA.mind), calmLabel(c))).join('')}</ul>` : '');
+  body += sec('Skills', (L.skills || []).length ? `<ul class="day-list">${L.skills.map(id => SKILL[id]).filter(Boolean).map(s => li(areaColor(AREA[s.area]), s.title)).join('')}</ul>` : '');
+  body += sec('Research preview', L.study ? `<ul class="day-list">${li(areaColor(AREA.rest), 'Watched the vicarious massage film')}</ul>` : '');
+  body += sec('Reflection', L.reflection ? `<p class="reflection-saved">${esc(L.reflection)}</p>` : '');
+  if (!body) body = '<p class="muted">Nothing logged this day. Rest days are part of the rhythm too.</p>';
+  openSheet(`<h2>${esc(fmt.long(date))}</h2>
+    <div class="day-top"><div class="day-ros">${rosetteSVG({ values: lv, interactive: false, title: `${n} of 8 areas tended` })}</div><p><b>${n ? `${n} of 8 areas tended` : 'A quiet day'}</b><br><span class="small muted">${n ? AREAS.filter(a => lv[a.id] >= 0.5).map(a => a.name).join(', ') : 'No areas tended'}</span></p></div>
+    ${body}${k === dkey() ? '<div class="btn-row" style="margin-top:16px"><a class="btn ghost small" href="#/today">Go to Today</a></div>' : ''}`, { label: fmt.long(date) });
+};
 function viewCircle() {
   const last = latestAssessment(), vals = {}, wants = {};
   if (last) AREAS.forEach(a => { const r = last.ratings[a.id] || { now: 3, want: 4 }; vals[a.id] = r.now / 5; wants[a.id] = r.want / 5; });
-  const hm = heatmap(12);
   const gaps = last ? AREAS.map(a => ({ a, now: last.ratings[a.id].now, want: last.ratings[a.id].want }))
     .filter(g => g.want > g.now).sort((x, y) => (y.want - y.now) - (x.want - x.now) || x.now - y.now).slice(0, 3) : [];
   const html = `${pageHead('My Circle of Health', 'Eight areas of self-care surround what matters most to you. The filled petal shows where you are now, and the dashed line shows where you would like to be.')}
@@ -257,7 +329,7 @@ function viewCircle() {
    <div class="btn-row" style="justify-content:center"><a class="btn primary" href="#/circle/assess">${last ? 'Update my ratings' : 'Rate each area (1 minute)'}</a><a class="btn ghost" href="#/why">My why</a></div>
    ${last ? `<p class="small faint" style="text-align:center;margin-top:10px">Last rated ${esc(fmt.medium(new Date(last.at)))}</p>` : ''}
    ${gaps.length ? `<section class="block"><h2>Biggest opportunities</h2><div class="gap-list">${gaps.map(g => `<a class="gap-item" href="#/circle/area/${g.a.id}" style="--pc:${areaColor(g.a)}"><span><b>${esc(g.a.name)}</b><br><span class="small muted">Now ${g.now}, hoping for ${g.want}</span></span>${icon('chev')}</a>`).join('')}</div></section>` : ''}
-   <section class="block"><div class="block-head"><h2>Your rhythm</h2><span class="hint">${hm.tended} of ${hm.days} days tended</span></div><div class="heat-wrap">${hm.svg}</div></section>
+   <section class="block" id="rhythm">${rhythmBlock()}</section>
    ${S.assessments.length > 1 ? `<section class="block"><h2>Ratings over time</h2><div class="spark-grid">${AREAS.map(a => `<div class="spark"><b>${esc(a.name)}</b>${sparkline(S.assessments.map(x => x.ratings[a.id].now), areaColor(a))}</div>`).join('')}</div></section>` : ''}
    <section class="block"><h2>All areas</h2><ul class="rows">${AREAS.map(a => areaRow(a, last)).join('')}</ul></section>
    <section class="block"><h2>Beyond self-care</h2><p class="muted">In the Circle of Health, self-care is held by two outer rings: professional care and community. When self-care isn’t enough, SCU Health clinicians can partner with you.</p><a class="btn ghost" href="#/care">Find care at SCU Health</a></section>`;
