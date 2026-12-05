@@ -1,7 +1,7 @@
 'use strict';
 /* SCU Whole Health — core: config, state, utilities, router, sound, shared components. */
 
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 
 /* ---------- Config ---------- */
 const DEFAULT_CONFIG = {
@@ -203,7 +203,7 @@ const ICONS = {
   users: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.3A4.6 4.6 0 0 1 21 18.6"/>',
   share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
   today: '<path d="M3 18.5h18"/><path d="M7 18.5a5 5 0 0 1 10 0"/><path d="M12 5v3"/><path d="M5.4 9.4l2 1.7"/><path d="M18.6 9.4l-2 1.7"/>',
-  circle: '<path d="M12 9.4c-1.8-2.7-1.3-5.6 0-6.4 1.3.8 1.8 3.7 0 6.4z"/><path d="M14.6 12c2.7-1.8 5.6-1.3 6.4 0-.8 1.3-3.7 1.8-6.4 0z"/><path d="M12 14.6c1.8 2.7 1.3 5.6 0 6.4-1.3-.8-1.8-3.7 0-6.4z"/><path d="M9.4 12c-2.7 1.8-5.6 1.3-6.4 0 .8-1.3 3.7-1.8 6.4 0z"/><circle cx="12" cy="12" r="2.1"/>',
+  circle: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.6"/>',
   calm: '<path d="M3 9h10.5a3 3 0 1 0-3-3"/><path d="M3 13h14.5a3 3 0 1 1-3 3"/><path d="M3 17h5"/>',
   learn: '<path d="M4 5.6C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.4V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>',
   care: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.1a4.2 4.2 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/><path d="M12 10.2v4.6M9.7 12.5h4.6"/>',
@@ -542,6 +542,7 @@ async function keepAwake(on) {
   } catch (e) { wakeLock = null; }
 }
 function buzz(ms = 18) { if (S.settings.haptics && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
+function buzzPattern(p) { if (S.settings.haptics && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* ignore */ } }
 
 /* ---------- Sound: synthesized in the browser, no audio files ---------- */
 const Sound = (() => {

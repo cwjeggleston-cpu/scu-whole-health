@@ -171,10 +171,12 @@ function settleHTML(first) {
 }
 function startSettle(sec, lines, onDone) {
   stopSettle();
-  const t0 = performance.now(); let li = 0;
+  const t0 = performance.now(); let li = 0, cyc = -1;
   SETTLE = setInterval(() => {
     const orb = $('#settle-orb'); if (!orb) { stopSettle(); return; }
     const t = (performance.now() - t0) / 1000, c = t % 10, lvl = c < 4 ? ease(c / 4) : 1 - ease((c - 4) / 6);
+    const k = Math.floor(t / 10);
+    if (k !== cyc && c < 4 && t < sec) { cyc = k; buzzPattern([18, 982, 18, 982, 18, 982, 18]); } // a soft tick each second of the in-breath
     if (!prefersReducedMotion()) orb.style.transform = `scale(${(0.55 + 0.45 * lvl).toFixed(3)})`;
     const idx = Math.min(lines.length - 1, Math.floor(t / (sec / lines.length)));
     if (idx !== li) { li = idx; setText('#settle-line', lines[idx]); }
@@ -182,7 +184,7 @@ function startSettle(sec, lines, onDone) {
     if (t >= sec) { stopSettle(); if (onDone) onDone(); }
   }, 80);
 }
-function stopSettle() { if (SETTLE) { clearInterval(SETTLE); SETTLE = null; } }
+function stopSettle() { if (SETTLE) { clearInterval(SETTLE); SETTLE = null; try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) { /* ignore */ } } }
 
 /* ================= ONBOARDING: guided (about 5 min) or quick (about 2 min) ================= */
 const OB = {};

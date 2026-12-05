@@ -16,6 +16,12 @@ No build step, no accounts, no trackers. Everything a person enters stays on the
 | **Research preview** | Study portal, consent, GAD-7 baseline and day-14 follow-up, before-and-after state measures around a 10-minute film, personal results, reviewer brief (measures, design, safety, film spec, evidence) and a clearly labeled simulated results dashboard |
 | **Reviewer mode** | Eight weeks of sample data, a guided tour, and a fast-forwarded study film for presentations |
 
+## New in 2.1
+
+- My Circle uses a circle icon.
+- Phones that support vibration (most Android phones) pulse gently once per second during each in-breath of the onboarding settle-in and the quick-start breath. iPhones don't let websites vibrate.
+- The research preview card is no longer on Today. It's in the sidebar and on the Calm page.
+
 ## New in 2.0
 
 - **Natural recorded voice** for box breathing, grounding and the guided meditations: a neural American female voice (Kokoro-82M, Apache-2.0, voice "af_heart"), the same on every device and cached for offline use. Regenerate with `tools/generate-voice.py` after editing scripts; to use a human narrator, replace files in `public/audio/voice/` with the same names. Devices fall back to their built-in voice if a clip is missing.

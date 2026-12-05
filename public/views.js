@@ -120,8 +120,7 @@ function viewToday() {
   <section class="block" id="ci-wrap">${checkinBlock(L)}</section>
   <section class="block" aria-labelledby="pr-h"><div class="block-head"><h2 id="pr-h">Today’s practices</h2><a class="quiet-link" href="#/practices">Edit</a></div>${practicesList(L)}</section>
   <section class="words" aria-label="Words for today">${quoteHTML(quoteOfDay())}</section>
-  <section class="block reflection" id="rf-wrap">${reflectionBlock(L)}</section>
-  ${studyFeature()}`;
+  <section class="block reflection" id="rf-wrap">${reflectionBlock(L)}</section>`;
   return {
     title: 'Today', html,
     mount(root) { if (!bloomedToday) { bloom($('#today-ros', root)); bloomedToday = true; } refreshCI(); }
