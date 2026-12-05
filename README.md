@@ -16,6 +16,24 @@ No build step, no accounts, no trackers. Everything a person enters stays on the
 | **Research preview** | Study portal, consent, GAD-7 baseline and day-14 follow-up, before-and-after state measures around a 10-minute film, personal results, reviewer brief (measures, design, safety, film spec, evidence) and a clearly labeled simulated results dashboard |
 | **Reviewer mode** | Eight weeks of sample data, a guided tour, and a fast-forwarded study film for presentations |
 
+## New in 2.0
+
+- **Natural recorded voice** for box breathing, grounding and the guided meditations: a neural American female voice (Kokoro-82M, Apache-2.0, voice "af_heart"), the same on every device and cached for offline use. Regenerate with `tools/generate-voice.py` after editing scripts; to use a human narrator, replace files in `public/audio/voice/` with the same names. Devices fall back to their built-in voice if a clip is missing.
+- **Meditations start in silence;** nature sounds are one tap away.
+- **Learn:** skill of the day, progress tracking ("6 of 22 tried"), browse-by-area cards with no sideways scrolling, and 5 new research-based skills with source links.
+- **Reflections:** "New prompt" on Today and Reflections, and "Go deeper" follow-up questions on any past reflection.
+- **Research brief:** evidence updated with 2022–2025 studies, each labeled with its year.
+- **Sidebar and tour** follow one order: Today, My Circle, Calm, Learn, Grove (preview), Find care, Research preview, Reflections. Settings and About sit in the sidebar footer.
+
+## New in 1.4: the Whole Health Reflection
+
+- **Two ways to begin:** a guided reflection (about 5 minutes) that follows SCU's Whole Health Reflection Tool, or a 2-minute quick start. The quick start invites "where I want to be" and deeper layers later, from Today.
+- **Choose my focus:** pick any area (the biggest gaps appear only as hints), say how it supports what matters, and choose one small step, which becomes a daily practice. Share it with someone you trust through the phone's own share sheet.
+- **Roots:** peel back the layers of "my why," one layer at a time, from an occasional card after the daily check-in. Never shown on a Struggling day; those days get a gentle nudge to Calm instead. Every version of the why is kept with its date.
+- **Monthly revisit:** re-rate now and want, check whether the why still feels true, keep or change the focus, and see then and now side by side.
+- **Grove (in development):** a preview of the community space (groves, sharing, watering, this week together, From SCU, safety). Feedback goes to the address in `core.js` (`grove.feedbackEmail`); override it in `config.js` if needed.
+- **Circle rings:** `circleStyle: 'rings'` (default) or `'chips'`. To switch, add `circleStyle: 'chips',` to `config.js`.
+
 ## Deploy (recommended: GitHub to Netlify)
 
 1. Create a new GitHub repository and upload everything in this folder (keep the folder structure).

@@ -9,53 +9,53 @@ const WH_CONTENT = {
      (matches the SCU "What is Whole Health?" brochure). */
   areas: [
     { id: 'mind', name: 'Power of the Mind', short: 'Mind', color: '#2F8FC4', dark: '#5FB4E6',
-      desc: 'Using attention, beliefs and emotions to support healing, and choosing how you respond to stress.',
-      prompt: 'How well can you calm and focus your mind?',
-      explain: "Your thoughts, feelings and attention, and how you respond to stress.",
-      examples: "Think about how you handle worry, how well you can focus, how quickly you bounce back after a hard day, and how hopeful you feel.",
-      anchors: ["Stress often takes over", "Calm, clear and steady"] },
+      desc: "Your thoughts can help you heal and cope, or add to stress.",
+      prompt: "How well can you calm and focus your mind?",
+      explain: "Your thoughts can help you heal and cope, or add to stress.",
+      examples: "Paced breathing, Pause, Notice, Choose, guided imagery, yoga and gratitude can all buffer the impact of stress.",
+      anchors: ["My thoughts often work against me", "My mind helps me cope"] },
     { id: 'body', name: 'Moving the Body', short: 'Body', color: '#5A8A5E', dark: '#86B98A',
-      desc: 'Moving in ways you enjoy, such as walking, stretching, strength and play, to energize and protect your health.',
-      prompt: 'How much do you move in ways that feel good?',
-      explain: "Any movement you enjoy, from walking and stretching to sports, dancing, gardening or playing with kids.",
-      examples: "Think about how often you move, how your body feels, and whether you sit for long stretches.",
-      anchors: ["Rarely moving, often stiff", "Active most days, and I enjoy it"] },
+      desc: "Your relationship with your body, and moving in ways you enjoy: walking, dancing, gardening, stretching.",
+      prompt: "How is your relationship with movement?",
+      explain: "Your relationship with your body, and moving in ways you enjoy: walking, dancing, gardening, stretching.",
+      examples: "Movement can take many forms. What matters most is finding ways you enjoy and can keep doing.",
+      anchors: ["Movement feels like a chore", "I move in ways I enjoy"] },
     { id: 'surroundings', name: 'Surroundings', short: 'Surroundings', color: '#3A8A88', dark: '#6FC0BD',
-      desc: 'The physical and emotional spaces where you live, work and rest: light, air, noise, nature and safety.',
-      prompt: 'How well do your spaces support you?',
-      explain: "The places where you live, work and spend your time, and how they affect the way you feel.",
-      examples: "Think about light, fresh air, noise, clutter, whether you feel safe, and how often you see trees, plants or open sky.",
-      anchors: ["My spaces drain me", "My spaces help me feel good"] },
+      desc: "Where you live, work and play. Do your spaces fuel you or drain you?",
+      prompt: "How well do your spaces support you?",
+      explain: "Where you live, work and play. Do your spaces fuel you or drain you?",
+      examples: "Changes within your control, like organizing, decluttering, or adding a plant or artwork, can lift your mood.",
+      anchors: ["My spaces drain me", "My spaces fuel me"] },
     { id: 'relationships', name: 'Relationships', short: 'Relationships', color: '#BF6A75', dark: '#E596A0',
-      desc: 'The people who support you and whom you support: family, friends, coworkers and community.',
-      prompt: 'How connected and supported do you feel?',
-      explain: "The people in your life: family, friends, coworkers, neighbors and community.",
-      examples: "Think about whether you have someone to call when things are hard, how much time you spend with people you care about, and whether you feel heard.",
-      anchors: ["Often lonely or in conflict", "Connected and supported"] },
+      desc: "Family, friends, coworkers, and pets too. Do they fuel you or drain you?",
+      prompt: "How connected and supported do you feel?",
+      explain: "Family, friends, coworkers, and pets too. Do they fuel you or drain you?",
+      examples: "Spending more time in relationships that fuel you, and less in those that drain you, can make a big difference.",
+      anchors: ["Mostly draining", "Mostly fueling"] },
     { id: 'food', name: 'Food & Drink', short: 'Food', color: '#C28C2C', dark: '#E8B95E',
-      desc: 'Eating and drinking in ways that nourish your body and fit your life and culture.',
-      prompt: 'How well does what you eat and drink nourish you?',
-      explain: "What, when and how you eat and drink, in ways that fit your life, budget and culture.",
-      examples: "Think about regular meals, fruits and vegetables, water, and whether you get to slow down and enjoy your food.",
-      anchors: ["Often rushed, skipped or unsatisfying", "Nourishing and enjoyable"] },
+      desc: "Your relationship with food and drink, and whether it nourishes you.",
+      prompt: "How well do food and drink nourish you?",
+      explain: "Your relationship with food and drink, and whether it nourishes you.",
+      examples: "Think about how food and drink affect your energy and mood, and whether you get to slow down and enjoy them.",
+      anchors: ["Eating feels rushed or stressful", "Food and drink nourish me"] },
     { id: 'rest', name: 'Rest & Recharge', short: 'Rest', color: '#5A6DAF', dark: '#8E9EDB',
-      desc: 'Sleep, rest and breaks that restore your energy. This is your body’s time to repair.',
-      prompt: 'How rested and recharged do you feel?',
-      explain: "Sleep, rest and breaks that let your body and mind recover.",
-      examples: "Think about how well you sleep, whether you get breaks during the day, and how much energy you wake up with.",
+      desc: "Sleep, plus the ways you restore your body and spirit through the day.",
+      prompt: "How rested and recharged do you feel?",
+      explain: "Sleep, plus the ways you restore your body and spirit through the day.",
+      examples: "Good sleep matters, and so do short breaks and small moments of something you enjoy.",
       anchors: ["Running on empty", "Rested and restored"] },
     { id: 'skills', name: 'Skills & Abilities', short: 'Skills', color: '#97704A', dark: '#C9A07A',
-      desc: 'Growing, learning and using your strengths at work, at home and in what you love doing.',
-      prompt: 'How much are you growing and using your strengths?',
-      explain: "Learning, growing and using your talents, at work, at school, at home or in hobbies.",
-      examples: "Think about whether you are learning something new, using your strengths, and making progress on things that matter to you.",
-      anchors: ["Stuck or underused", "Growing and using my strengths"] },
+      desc: "How you spend your time at work, home and play, and whether it fits what you enjoy and value.",
+      prompt: "How well does the way you spend your time fit what matters to you?",
+      explain: "How you spend your time at work, home and play, and whether it fits what you enjoy and value.",
+      examples: "Aligning your work and personal activities with what matters to you, or what brings you joy, can change how you feel.",
+      anchors: ["My time feels out of step", "My time fits what matters"] },
     { id: 'spirit', name: 'Spirituality', short: 'Spirit', color: '#8474B3', dark: '#B3A6DE',
-      desc: 'A sense of meaning, purpose and connection to something larger, through faith, nature, values or practice.',
-      prompt: 'How connected do you feel to meaning and purpose?',
-      explain: "A sense of meaning and connection to something larger than yourself. For some people that is faith; for others it is nature, values or purpose.",
-      examples: "Think about prayer or meditation, time in nature, living by your values, and whether your days feel meaningful.",
-      anchors: ["Empty or disconnected", "Grounded in what matters"] }
+      desc: "Connection to something larger than yourself: faith, nature, art, music, or whatever is yours.",
+      prompt: "How connected do you feel to something larger than yourself?",
+      explain: "Connection to something larger than yourself: faith, nature, art, music, or whatever is yours.",
+      examples: "For some people this is faith or a religious community. For others it is nature, music, art or poetry.",
+      anchors: ["Disconnected", "Connected to something larger"] }
   ],
 
   ratingLabels: { 1: 'Struggling', 2: 'Not great', 3: 'Okay', 4: 'Good', 5: 'Thriving' },
@@ -273,7 +273,12 @@ const WH_CONTENT = {
         'Spend ten minutes with a short article, video or practice session.',
         'Share one thing you learned with someone.'
       ],
-      why: 'Learning keeps the mind active and builds confidence, and teaching what you learned helps it stick.' }
+      why: 'Learning keeps the mind active and builds confidence, and teaching what you learned helps it stick.' },
+    {"id": "self-compassion", "area": "mind", "minutes": 3, "title": "A self-compassion break", "rooted": "Mindful self-compassion", "steps": ["Think of something that feels hard right now, and notice where you feel it in your body.", "Name it kindly: “This is a moment of struggle.”", "Remember you are not alone: “Everyone struggles sometimes.”", "Place a hand on your heart and offer yourself the words you would give a good friend, like “May I be kind to myself.”"], "why": "Self-compassion means treating yourself with the kindness you would offer a friend. A meta-analysis of 27 randomized trials found self-compassion practices reduced stress, anxiety and depression, with moderate effects.", "sources": [{"label": "Ferrari et al., Mindfulness, 2019", "url": "https://doi.org/10.1007/s12671-019-01134-6"}]},
+    {"id": "pmr", "area": "rest", "minutes": 8, "title": "Progressive muscle relaxation", "rooted": "Behavioral medicine", "steps": ["Sit or lie down comfortably and take a slow breath.", "Starting with your feet, gently tense the muscles for about five seconds, then release for about ten.", "Notice the difference between tension and release.", "Move upward: calves, thighs, hands, arms, shoulders and face.", "Finish with three slow breaths, letting your whole body feel heavy and loose."], "why": "Tensing and then releasing each muscle group lowers physical arousal. A 2024 review of 46 studies covering more than 3,400 adults found progressive muscle relaxation reduced stress, anxiety and depression.", "caution": "Tense gently, never to the point of pain, and skip any area that is injured.", "sources": [{"label": "Muhammad Khir et al., Psychology Research and Behavior Management, 2024", "url": "https://doi.org/10.2147/PRBM.S437277"}]},
+    {"id": "meal-walk", "area": "food", "minutes": 10, "title": "A short walk after meals", "rooted": "Exercise science", "steps": ["After your biggest meal of the day, plan a short, easy walk.", "Start within about 30 minutes of finishing your meal.", "Walk at a relaxed, conversational pace for 2 to 15 minutes.", "If you can’t get outside, walk around your home or office, or march in place."], "why": "Light movement soon after eating helps your muscles use glucose. A meta-analysis found light walking breaks lowered blood sugar and insulin after meals compared with sitting, and a later review found walking after a meal works better than walking before it.", "caution": "If you take medication that lowers blood sugar, check with your clinician about timing.", "sources": [{"label": "Buffey et al., Sports Medicine, 2022", "url": "https://doi.org/10.1007/s40279-022-01649-4"}, {"label": "Engeroff et al., Sports Medicine, 2023", "url": "https://doi.org/10.1007/s40279-022-01808-7"}]},
+    {"id": "gratitude-letter", "area": "relationships", "minutes": 15, "title": "Write a gratitude letter", "rooted": "Positive psychology", "steps": ["Think of someone whose kindness made a real difference to you, and whom you have never properly thanked.", "Write them a short letter describing what they did and how it affected your life.", "If you can, deliver it in person or read it aloud on a call. Sending it works too."], "why": "In a well-known randomized study, people who wrote and delivered a gratitude letter reported a boost in happiness and fewer depressive symptoms that lasted about a month.", "sources": [{"label": "Seligman et al., American Psychologist, 2005", "url": "https://doi.org/10.1037/0003-066X.60.5.410"}]},
+    {"id": "if-then", "area": "skills", "minutes": 3, "title": "Make an if-then plan", "rooted": "Behavioral science", "steps": ["Pick one small step you want to turn into a habit.", "Choose a cue that already happens every day, like pouring your morning coffee or closing your laptop.", "Write it as: “If [cue], then I will [small step].”", "Say it to yourself once, then let the cue do the remembering."], "why": "Linking a new action to a specific situation, called an implementation intention, makes follow-through more likely. A meta-analysis of 94 studies found a medium-to-large effect on reaching goals.", "sources": [{"label": "Gollwitzer & Sheeran, Advances in Experimental Social Psychology, 2006", "url": "https://doi.org/10.1016/S0065-2601(06)38002-1"}]}
   ],
 
   /* Daily words. Public-domain translations and pre-1929 sources, plus a few
@@ -313,7 +318,22 @@ const WH_CONTENT = {
     'What are you grateful for right now?',
     'When did you feel most like yourself today?',
     'What would you like to let go of tonight?',
-    'What small thing went well today?'
+    'What small thing went well today?',
+    "What drained you today, and what fueled you?",
+    "What did you do today that your future self will thank you for?",
+    "Where did you notice beauty today?",
+    "What would you like more of tomorrow?",
+    "Who could use a kind word from you this week?",
+    "What helped you feel calm today, even for a moment?",
+    "What are you learning about yourself lately?",
+    "What do you need right now that you haven’t asked for?",
+    "What made you laugh or smile today?"
+  ],
+  deeperQuestions: [
+    "What about that matters to you?",
+    "What did you notice in your body as you wrote that?",
+    "What would you like more of?",
+    "What does this tell you about what you value?"
   ],
 
   /* Guided meditations: [seconds from start, line]. Scripts are original,
@@ -485,35 +505,161 @@ const WH_CONTENT = {
 
   /* ---------------- Research brief: Vicarious Massage ---------------- */
   references: {
-    spitzer2006: { cite: 'Spitzer RL, Kroenke K, Williams JBW, Löwe B. A brief measure for assessing generalized anxiety disorder: the GAD-7. Arch Intern Med. 2006;166(10):1092–1097.', url: 'https://doi.org/10.1001/archinte.166.10.1092' },
-    toussaint2020: { cite: 'Toussaint A, Hüsing P, Gumz A, et al. Sensitivity to change and minimal clinically important difference of the 7-item Generalized Anxiety Disorder Questionnaire (GAD-7). J Affect Disord. 2020;265:395–401.', url: 'https://doi.org/10.1016/j.jad.2020.01.032' },
-    moyer2004: { cite: 'Moyer CA, Rounds J, Hannum JW. A meta-analysis of massage therapy research. Psychol Bull. 2004;130(1):3–18.', url: 'https://doi.org/10.1037/0033-2909.130.1.3' },
-    moyer2011: { cite: 'Moyer CA, Seefeldt L, Mann ES, Jackley LM. Does massage therapy reduce cortisol? A comprehensive quantitative review. J Bodyw Mov Ther. 2011;15(1):3–14.', url: '' },
-    basler2011: { cite: 'Basler AJ. Pilot study investigating the effects of Ayurvedic Abhyanga massage on subjective stress experience. J Altern Complement Med. 2011;17(5):435–440.', url: 'https://doi.org/10.1089/acm.2010.0281' },
-    loken2009: { cite: 'Löken LS, Wessberg J, Morrison I, McGlone F, Olausson H. Coding of pleasant touch by unmyelinated afferents in humans. Nat Neurosci. 2009;12(5):547–548.', url: 'https://doi.org/10.1038/nn.2312' },
-    morrison2011: { cite: 'Morrison I, Björnsdotter M, Olausson H. Vicarious responses to social touch in posterior insular cortex are tuned to pleasant caressing speeds. J Neurosci. 2011;31(26):9554–9562.', url: 'https://doi.org/10.1523/JNEUROSCI.0397-11.2011' },
-    poerio2018: { cite: 'Poerio GL, Blakey E, Hostler TJ, Veltri T. More than a feeling: Autonomous sensory meridian response (ASMR) is characterized by reliable changes in affect and physiology. PLoS One. 2018;13(6):e0196645.', url: 'https://doi.org/10.1371/journal.pone.0196645' },
-    eid2022: { cite: 'Eid CM, Hamilton C, Greer JMH. Untangling the tingle: Investigating the association between the Autonomous Sensory Meridian Response (ASMR), neuroticism, and trait & state anxiety. PLoS One. 2022;17(2):e0262668.', url: 'https://doi.org/10.1371/journal.pone.0262668' },
-    cassileth2004: { cite: 'Cassileth BR, Vickers AJ. Massage therapy for symptom control: outcome study at a major cancer center. J Pain Symptom Manage. 2004;28(3):244–249.', url: 'https://doi.org/10.1016/j.jpainsymman.2003.12.016' },
-    abend2014: { cite: 'Abend R, et al. Reliability, validity and sensitivity of a computerized visual analog scale measuring state anxiety. J Behav Ther Exp Psychiatry. 2014;45(4):447–453.', url: 'https://www.sciencedirect.com/science/article/abs/pii/S0005791614000469' },
-    facco2013: { cite: 'Facco E, Stellini E, Bacci C, et al. Validation of visual analogue scale for anxiety (VAS-A) in preanesthesia evaluation. Minerva Anestesiol. 2013;79(12):1389–1395.', url: 'https://pubmed.ncbi.nlm.nih.gov/23860442/' },
-    balban2023: { cite: 'Balban MY, Neri E, Kogon MM, et al. Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Rep Med. 2023;4(1):100895.', url: 'https://doi.org/10.1016/j.xcrm.2022.100895' },
-    nasem2023: { cite: 'National Academies of Sciences, Engineering, and Medicine. Achieving Whole Health: A New Approach for Veterans and the Nation. Washington, DC: The National Academies Press; 2023.', url: '' }
+    "win2025": {
+      "cite": "Win Myint O, Yoong SQ, Toh E, Lei F, Jiang Y. Effectiveness of massage therapy for cancer pain, quality of life and anxiety levels: a systematic review and meta-analysis. J Clin Nurs. 2025;34(1):49–87.",
+      "url": "https://doi.org/10.1111/jocn.17547"
+    },
+    "west2024": {
+      "cite": "West K, Huzij T. A systematic review of manual therapy modalities and anxiety. J Osteopath Med. 2024;124(11):487–497.",
+      "url": "https://doi.org/10.1515/jom-2024-0001"
+    },
+    "pereira2025": {
+      "cite": "Pereira AR, Sampaio A, McGlone F, González-Villar AJ. Neurophysiological responses to vicarious affective touch: an electroencephalography (EEG) study. 2025.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40165493/"
+    },
+    "vicarious2024": {
+      "cite": "To touch or to be touched? Comparing appraisal of vicarious execution and reception of interpersonal touch. PLoS One. 2024;19:e0293164.",
+      "url": "https://doi.org/10.1371/journal.pone.0293164"
+    },
+    "jiang2025": {
+      "cite": "Jiang H, Li H, Guo F, et al. An exploratory study on the regulatory effect of autonomous sensory meridian response on anxiety: evidence from functional near-infrared brain imaging technology. Eur J Neurosci. 2025.",
+      "url": "https://doi.org/10.1111/ejn.70251"
+    },
+    "lohaus2023": {
+      "cite": "Lohaus T, Yüksekdag S, Bellingrath S, Thoma P. The effects of ASMR videos versus walking tour videos on ASMR experience, positive affect and state relaxation. PLoS One. 2023;18(1):e0277990.",
+      "url": "https://doi.org/10.1371/journal.pone.0277990"
+    },
+    "balban2023": {
+      "cite": "Balban MY, Neri E, Kogon MM, et al. Brief structured respiration practices enhance mood and reduce physiological arousal. Cell Rep Med. 2023;4(1):100895.",
+      "url": "https://doi.org/10.1016/j.xcrm.2022.100895"
+    },
+    "eid2022": {
+      "cite": "Eid CM, Hamilton C, Greer JMH. Untangling the tingle: investigating the association between the autonomous sensory meridian response (ASMR), neuroticism, and trait and state anxiety. PLoS One. 2022;17(2):e0262668.",
+      "url": "https://doi.org/10.1371/journal.pone.0262668"
+    },
+    "abhyangaPilot": {
+      "cite": "Effect of Ayurvedic self-massage technique (abhyanga) with an Ayurvedic herbalized oil on perceived stress, sleep disturbance and overall quality of life. Study poster, Stanford Medicine. Industry-supported pilot, 49 participants.",
+      "url": "https://med.stanford.edu/content/dam/sm/care/Abhyanga-Study-Posterboard--ETAM.pptx.pdf"
+    },
+    "toussaint2020": {
+      "cite": "Toussaint A, Hüsing P, Gumz A, et al. Sensitivity to change and minimal clinically important difference of the 7-item Generalized Anxiety Disorder Questionnaire (GAD-7). J Affect Disord. 2020;265:395–401.",
+      "url": "https://doi.org/10.1016/j.jad.2020.01.032"
+    },
+    "poerio2018": {
+      "cite": "Poerio GL, Blakey E, Hostler TJ, Veltri T. More than a feeling: autonomous sensory meridian response (ASMR) is characterized by reliable changes in affect and physiology. PLoS One. 2018;13(6):e0196645.",
+      "url": "https://doi.org/10.1371/journal.pone.0196645"
+    },
+    "abend2014": {
+      "cite": "Abend R, et al. Reliability, validity and sensitivity of a computerized visual analog scale measuring state anxiety. J Behav Ther Exp Psychiatry. 2014;45(4):447–453.",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S0005791614000469"
+    },
+    "facco2013": {
+      "cite": "Facco E, Stellini E, Bacci C, et al. Validation of visual analogue scale for anxiety (VAS-A) in preanesthesia evaluation. Minerva Anestesiol. 2013;79(12):1389–1395.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23860442/"
+    },
+    "basler2011": {
+      "cite": "Basler AJ. Pilot study investigating the effects of Ayurvedic Abhyanga massage on subjective stress experience. J Altern Complement Med. 2011;17(5):435–440.",
+      "url": "https://doi.org/10.1089/acm.2010.0281"
+    },
+    "morrison2011": {
+      "cite": "Morrison I, Björnsdotter M, Olausson H. Vicarious responses to social touch in posterior insular cortex are tuned to pleasant caressing speeds. J Neurosci. 2011;31(26):9554–9562.",
+      "url": "https://doi.org/10.1523/JNEUROSCI.0397-11.2011"
+    },
+    "moyer2011": {
+      "cite": "Moyer CA, Seefeldt L, Mann ES, Jackley LM. Does massage therapy reduce cortisol? A comprehensive quantitative review. J Bodyw Mov Ther. 2011;15(1):3–14.",
+      "url": ""
+    },
+    "loken2009": {
+      "cite": "Löken LS, Wessberg J, Morrison I, McGlone F, Olausson H. Coding of pleasant touch by unmyelinated afferents in humans. Nat Neurosci. 2009;12(5):547–548.",
+      "url": "https://doi.org/10.1038/nn.2312"
+    },
+    "spitzer2006": {
+      "cite": "Spitzer RL, Kroenke K, Williams JBW, Löwe B. A brief measure for assessing generalized anxiety disorder: the GAD-7. Arch Intern Med. 2006;166(10):1092–1097.",
+      "url": "https://doi.org/10.1001/archinte.166.10.1092"
+    },
+    "cassileth2004": {
+      "cite": "Cassileth BR, Vickers AJ. Massage therapy for symptom control: outcome study at a major cancer center. J Pain Symptom Manage. 2004;28(3):244–249.",
+      "url": "https://doi.org/10.1016/j.jpainsymman.2003.12.016"
+    },
+    "moyer2004": {
+      "cite": "Moyer CA, Rounds J, Hannum JW. A meta-analysis of massage therapy research. Psychol Bull. 2004;130(1):3–18.",
+      "url": "https://doi.org/10.1037/0033-2909.130.1.3"
+    },
+    "nasem2023": {
+      "cite": "National Academies of Sciences, Engineering, and Medicine. Achieving Whole Health: A New Approach for Veterans and the Nation. Washington, DC: The National Academies Press; 2023.",
+      "url": ""
+    }
   },
 
   evidence: [
-    { title: 'A single massage lowers state anxiety', ref: 'moyer2004',
-      body: 'A meta-analysis of 37 randomized studies found that one massage session reduced state anxiety, blood pressure and heart rate, while a course of sessions produced its largest effects on trait anxiety and depression. Cortisol did not change reliably.' },
-    { title: 'Abhyanga has a pilot signal', ref: 'basler2011',
-      body: 'Twenty healthy adults who received one hour of abhyanga reported less stress and had lower heart rate immediately afterward. Blood pressure fell only in the prehypertensive subgroup. Small and uncontrolled, so promising rather than proven.' },
-    { title: 'Watching touch engages the brain’s touch system', ref: 'morrison2011',
-      body: 'Slow, caress-like stroking around 3 cm per second drives C-tactile nerve fibers linked to pleasant touch. In brain imaging, simply watching someone else receive touch at that speed produced posterior insula responses similar to feeling it.' },
-    { title: 'ASMR videos change physiology, for some people', ref: 'poerio2018',
-      body: 'People who experience ASMR tingles showed lower heart rate and more positive affect while watching ASMR videos than while watching control videos. Non-experiencers did not. This is why the study measures tingles.' },
-    { title: 'State anxiety drops in ASMR responders', ref: 'eid2022',
-      body: 'Among 64 adults, state anxiety (STAI-S) fell after an ASMR video in people who experienced tingles. Baseline anxiety and engagement helped explain who benefited.' },
-    { title: 'Integrative care already measures this way', ref: 'cassileth2004',
-      body: 'Memorial Sloan Kettering asked 1,290 patients to rate anxiety and other symptoms from 0 to 10 before and after massage. Scores fell by about half. Quick before-and-after ratings are an established clinical practice.' }
+    {
+      "year": "2025",
+      "title": "Massage lowers anxiety in recent trials",
+      "refs": [
+        "win2025"
+      ],
+      "body": "A 2025 meta-analysis of 36 randomized trials with 3,671 patients with cancer found massage reduced anxiety after treatment. The certainty of evidence was very low because many trials had a risk of bias, so better trials are still needed."
+    },
+    {
+      "year": "2024",
+      "title": "Across hands-on therapies, a consistent signal",
+      "refs": [
+        "west2024"
+      ],
+      "body": "A 2024 review of 34 trials found massage, reflexology, acupressure and related therapies reduced anxiety compared with control groups. It rated the evidence B because trial quality varied."
+    },
+    {
+      "year": "2025",
+      "title": "Watching slow touch engages the brain",
+      "refs": [
+        "pereira2025",
+        "morrison2011"
+      ],
+      "body": "Thirty adults watched touch videos at three speeds. Slow stroking at the speed C-tactile nerves prefer was rated most pleasant and produced the strongest EEG signs of somatosensory engagement. This builds on a 2011 imaging study showing similar responses in the posterior insula."
+    },
+    {
+      "year": "2024",
+      "title": "Stroke speed matters on screen",
+      "refs": [
+        "vicarious2024"
+      ],
+      "body": "In 53 adults, filmed touch at about 5 cm per second was rated more pleasant than static or fast touch, whether viewers imagined giving or receiving it. Filming slow, steady strokes is a design choice the evidence supports."
+    },
+    {
+      "year": "2022–2025",
+      "title": "ASMR eases momentary anxiety in responders",
+      "refs": [
+        "eid2022",
+        "jiang2025"
+      ],
+      "body": "Among 64 adults, state anxiety fell after an ASMR video only in people who felt tingles. A 2025 brain-imaging study found that an ASMR video watched after an anxiety-provoking task produced prefrontal activity patterns opposite to those seen during anxiety, compared with a non-ASMR video."
+    },
+    {
+      "year": "2023",
+      "title": "A calm comparison film is feasible",
+      "refs": [
+        "lohaus2023"
+      ],
+      "body": "ASMR responders felt more relaxed and positive after ASMR videos than after walking-tour videos, while non-responders did not. That supports a matched, calm comparison film and measuring responder status, as this study plans."
+    },
+    {
+      "year": "2011, recent pilot",
+      "title": "Abhyanga: promising, still early",
+      "refs": [
+        "basler2011",
+        "abhyangaPilot"
+      ],
+      "body": "One hour of abhyanga lowered reported stress and heart rate in 20 healthy adults. A recent industry-supported pilot reported that 15 days of self-abhyanga lowered perceived stress by about 16%, with no change in a dry-massage control group."
+    },
+    {
+      "year": "2023 and 2004",
+      "title": "Integrative care already measures this way",
+      "refs": [
+        "balban2023",
+        "cassileth2004"
+      ],
+      "body": "A 2023 Stanford trial measured state anxiety before and after each daily session, and Memorial Sloan Kettering collected 0–10 ratings before and after massage across 1,290 patients. Both use the same before-and-after design this study adopts."
+    }
   ],
 
   measures: [
@@ -524,5 +670,95 @@ const WH_CONTENT = {
     { name: 'Pleasantness, interruptions and watch time', when: 'After every film', role: 'Engagement and data quality.' },
     { name: 'Heart rate and HRV (RMSSD)', when: 'Lab phase', role: 'Physiological arousal, recorded with a chest strap in 5-minute windows.' },
     { name: 'STAI-State (licensed instrument)', when: 'Lab phase, optional', role: 'Gold-standard state anxiety, to validate the in-app scale with SCU participants.' }
-  ]
+  ],
+  noJudgment: "You don’t need to be a 5 in any area, now or ever.",
+  settle: {
+    "guided": [
+      "Let’s begin by settling in. Set your phone down if you can.",
+      "Breathe in slowly, and let it out.",
+      "Let your busy mind rest. Just notice your breath.",
+      "As you answer, go with your first thought.",
+      "There are no right answers. This is just for you."
+    ],
+    "quick": [
+      "Take one slow breath in.",
+      "Let it go. Go with your first thought."
+    ]
+  },
+  roots: {
+    "questions": [
+      "What about that matters to you?",
+      "And what would that give you?",
+      "When do you feel that most?"
+    ],
+    "sentence": "Putting it together, what do you want your health for, in one sentence?"
+  },
+  grove: {
+    "tagline": "Grow together. A small, invite-only space to encourage each other, share what’s helping and keep going.",
+    "status": "In development. This preview shows how Grove will work.",
+    "videosUrl": "https://www.youtube.com/playlist?list=PLx17T3vOGc3jI3ExLOdYoHYWWmI0FP7LL",
+    "features": [
+      {
+        "icon": "users",
+        "title": "Join a grove",
+        "text": "Small, invite-only groups for a class, a team or a Whole Health cohort."
+      },
+      {
+        "icon": "share",
+        "title": "Share what’s helping",
+        "text": "A thought, a small win, a link or a video."
+      },
+      {
+        "icon": "drop",
+        "title": "Water each other",
+        "text": "Encourage a post with one tap: “6 people watered this.”"
+      },
+      {
+        "icon": "leaf",
+        "title": "This week together",
+        "text": "Your grove picks one area to tend. You see how many people tended it, never who."
+      },
+      {
+        "icon": "sparkle",
+        "title": "From SCU",
+        "text": "A weekly prompt and curated videos from SCU’s Whole Health team."
+      },
+      {
+        "icon": "shield",
+        "title": "Safe by design",
+        "text": "Moderated and invite-only, with no private messages. Adults 18 and older, with crisis resources one tap away."
+      }
+    ],
+    "together": {
+      "area": "rest",
+      "tended": 14,
+      "members": 22
+    },
+    "sample": [
+      {
+        "name": "SCU Whole Health",
+        "grove": "From SCU",
+        "ago": "1 day ago",
+        "pinned": true,
+        "water": 24,
+        "text": "This week’s prompt: what is one small thing that fueled you today? New in the video series: Dr. Tracy Gaudet guides you through the Whole Health Reflection Tool.",
+        "link": "https://www.youtube.com/playlist?list=PLx17T3vOGc3jI3ExLOdYoHYWWmI0FP7LL",
+        "linkLabel": "The Whole Health Story"
+      },
+      {
+        "name": "Maria L.",
+        "grove": "Whittier staff grove",
+        "ago": "2 hours ago",
+        "water": 6,
+        "text": "Tried the warm water morning ritual all week. Small, but my mornings feel calmer."
+      },
+      {
+        "name": "Dev R.",
+        "grove": "Whittier staff grove",
+        "ago": "5 hours ago",
+        "water": 11,
+        "text": "Our focus this week is Rest & Recharge. Who wants to try lights low an hour before bed with me?"
+      }
+    ]
+  }
 };

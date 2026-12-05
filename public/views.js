@@ -35,6 +35,34 @@ function quoteHTML(q) {
   return `<figure class="quote"><blockquote>${esc(q.text)}</blockquote><figcaption>${esc(q.by)}${q.src ? `, <cite>${esc(q.src)}</cite>` : ''}</figcaption></figure>`;
 }
 function reflectionPrompt(d = new Date()) { const p = C.reflectionPrompts; return p[dayOfYear(d) % p.length]; }
+let PROMPT_IDX = null;
+function currentPrompt() { return PROMPT_IDX == null ? reflectionPrompt() : C.reflectionPrompts[PROMPT_IDX]; }
+ACT['new-prompt'] = el => {
+  const p = C.reflectionPrompts, cur = p.indexOf(currentPrompt());
+  let n = cur; while (n === cur && p.length > 1) n = Math.floor(Math.random() * p.length);
+  PROMPT_IDX = n; setText('#' + el.dataset.target, p[n]); buzz(10);
+};
+function deeperList(e) { return (e.deeper || []).length ? `<ol class="roots-list deep-list">${e.deeper.map(d => `<li><span class="small muted">${esc(d.q)}</span><span class="serif">${esc(d.a)}</span></li>`).join('')}</ol>` : ''; }
+function deeperControls(e) { return `<div id="deep-${esc(e.id)}"></div><button class="btn quiet small" data-act="jr-deeper" data-id="${esc(e.id)}">${icon('leaf')}Go deeper</button>`; }
+ACT['jr-deeper'] = el => {
+  const id = el.dataset.id, e = S.journal.find(j => j.id === id), box = document.getElementById('deep-' + id);
+  if (!e || !box) return;
+  const q = C.deeperQuestions[(e.deeper || []).length % C.deeperQuestions.length];
+  box.innerHTML = `<div class="deep-form"><p class="small muted" style="margin:0 0 4px">You wrote: “${esc(e.text.length > 120 ? e.text.slice(0, 117) + '…' : e.text)}”</p><label class="roots-lead" for="deep-text-${esc(id)}">${esc(q)}</label><textarea id="deep-text-${esc(id)}" placeholder="A few words is plenty."></textarea><div class="btn-row"><button class="btn primary small" data-act="jr-deeper-save" data-id="${esc(id)}" data-q="${esc(q)}">Save</button><button class="btn quiet" data-act="jr-deeper-cancel" data-id="${esc(id)}">Cancel</button></div></div>`;
+  el.hidden = true; const t = document.getElementById('deep-text-' + id); if (t) t.focus();
+};
+ACT['jr-deeper-save'] = el => {
+  const id = el.dataset.id, e = S.journal.find(j => j.id === id), ta = document.getElementById('deep-text-' + id), t = ta ? ta.value.trim() : '';
+  if (!e) return;
+  if (!t) { toast('Write a few words first'); return; }
+  (e.deeper = e.deeper || []).push({ at: new Date().toISOString(), q: el.dataset.q, a: t });
+  save(); toast('Saved. One layer deeper.');
+  if (currentPath() === 'today') { const w = $('#rf-wrap'); if (w) w.innerHTML = reflectionBlock(dayLog()); } else render({ keepScroll: true });
+};
+ACT['jr-deeper-cancel'] = el => {
+  const box = document.getElementById('deep-' + el.dataset.id); if (box) box.innerHTML = '';
+  const b = $$('[data-act="jr-deeper"]').find(x => x.dataset.id === el.dataset.id); if (b) b.hidden = false;
+};
 function tendedSentence(t) {
   if (t === 0) return 'Tend one petal to begin. Every practice you finish helps it grow.';
   if (t === 8) return 'All eight areas tended today. Beautifully done.';
@@ -86,9 +114,9 @@ function viewToday() {
       <div class="stat-line">${s ? `<span><b>${s}</b> ${s === 1 ? 'day' : 'days'} in a row</span>` : '<span>Start your rhythm today</span>'}<span><b>${S.practices.length}</b> daily ${S.practices.length === 1 ? 'practice' : 'practices'}</span></div>
     </div>
     <div class="hero-ros">${rosetteSVG({ values: lv, id: 'today-ros', title: `Today's care: ${t} of 8 areas tended. Tap a petal for details.` })}</div>
-    <a class="why-line" href="#/why"><span class="why-label">My why</span><span class="why-text ${why ? '' : 'is-empty'}">${why ? esc(why) : 'What do you want your health for? Add it here.'}</span></a>
+    ${whyFocusCard()}
   </section>
-  ${followupCard()}
+  ${inviteCard()}
   <section class="block" id="ci-wrap">${checkinBlock(L)}</section>
   <section class="block" aria-labelledby="pr-h"><div class="block-head"><h2 id="pr-h">Today’s practices</h2><a class="quiet-link" href="#/practices">Edit</a></div>${practicesList(L)}</section>
   <section class="words" aria-label="Words for today">${quoteHTML(quoteOfDay())}</section>
@@ -132,7 +160,7 @@ function checkinSummary(ci) {
   const mood = (C.moods.find(m => m.v === ci.mood) || { label: '' }).label.toLowerCase();
   const a = AREA[ci.area];
   return `<div class="well ci-summary"><div class="block-head"><h2 id="ci-h">Today’s check-in</h2><button class="btn quiet" data-act="ci-edit">Change</button></div>
-    <p>You checked in feeling <b>${esc(mood)}</b>${ci.stress != null ? ' ' + esc(STRESS_PHRASE[ci.stress]) : ''}, and chose to tend <b>${esc(a ? a.name : '')}</b>.</p>${a ? suggestionHTML(a.id) : ''}</div>`;
+    <p>You checked in feeling <b>${esc(mood)}</b>${ci.stress != null ? ' ' + esc(STRESS_PHRASE[ci.stress]) : ''}, and chose to tend <b>${esc(a ? a.name : '')}</b>.</p>${ci.mood === 1 ? gentleCalmHTML() : `${a ? suggestionHTML(a.id) : ''}${rootsDue() ? rootsCardHTML() : ''}`}</div>`;
 }
 function refreshCI() {
   const set = (id, on) => { const el = $(id); if (el) el.classList.toggle('is-done', on); };
@@ -203,24 +231,29 @@ function studyFeature() {
 
 function reflectionBlock(L) {
   const head = `<div class="block-head"><h2 id="rf-h">Reflection</h2><a class="quiet-link" href="#/journal">All reflections</a></div>`;
-  if (L.reflection) return `${head}<p class="muted small">${esc(reflectionPrompt())}</p><div class="reflection-saved">${esc(L.reflection)}</div><div class="btn-row" style="margin-top:10px"><button class="btn quiet" data-act="rf-edit">Edit</button></div>`;
-  return `${head}<label for="rf-text" class="muted">${esc(reflectionPrompt())}</label><textarea id="rf-text" placeholder="A sentence or two is plenty."></textarea><button class="btn ghost" data-act="rf-save">Save reflection</button>`;
+  if (L.reflection) {
+    const k = dkey(), e = S.journal.find(j => j.day === k && j.fromToday);
+    return `${head}<p class="muted small">${esc(e ? e.prompt : currentPrompt())}</p><div class="reflection-saved">${esc(L.reflection)}</div>${e ? deeperList(e) : ''}
+      <div class="btn-row" style="margin-top:10px">${e ? deeperControls(e) : ''}<button class="btn quiet small" data-act="rf-edit">Edit</button></div>`;
+  }
+  return `${head}<div class="prompt-row"><label for="rf-text" id="rf-prompt">${esc(currentPrompt())}</label><button class="btn quiet small" data-act="new-prompt" data-target="rf-prompt">${icon('refresh')}New prompt</button></div>
+    <textarea id="rf-text" placeholder="A sentence or two is plenty."></textarea><button class="btn ghost" data-act="rf-save">Save reflection</button>`;
 }
 ACT['rf-save'] = () => {
   const t = ($('#rf-text').value || '').trim();
   if (!t) { toast('Write a few words first'); return; }
-  const L = dayLog(), k = dkey();
+  const L = dayLog(), k = dkey(), prompt = ($('#rf-prompt') || {}).textContent || currentPrompt();
   L.reflection = t;
   const ex = S.journal.find(j => j.day === k && j.fromToday);
-  if (ex) { ex.text = t; ex.at = new Date().toISOString(); }
-  else S.journal.push({ id: uuid(), day: k, fromToday: true, at: new Date().toISOString(), prompt: reflectionPrompt(), text: t });
+  if (ex) { ex.text = t; ex.at = new Date().toISOString(); ex.prompt = prompt; }
+  else S.journal.push({ id: uuid(), day: k, fromToday: true, at: new Date().toISOString(), prompt, text: t });
   save();
   $('#rf-wrap').innerHTML = reflectionBlock(L);
   setPetal($('#today-ros'), 'spirit', petalLevels().spirit); updateTended(); toast('Reflection saved');
 };
 ACT['rf-edit'] = () => {
   const L = dayLog();
-  $('#rf-wrap').innerHTML = `<div class="block-head"><h2 id="rf-h">Reflection</h2></div><label for="rf-text" class="muted">${esc(reflectionPrompt())}</label><textarea id="rf-text">${esc(L.reflection)}</textarea><button class="btn ghost" data-act="rf-save">Save reflection</button>`;
+  $('#rf-wrap').innerHTML = `<div class="block-head"><h2 id="rf-h">Reflection</h2></div><div class="prompt-row"><label for="rf-text" id="rf-prompt">${esc(currentPrompt())}</label><button class="btn quiet small" data-act="new-prompt" data-target="rf-prompt">${icon('refresh')}New prompt</button></div><textarea id="rf-text">${esc(L.reflection)}</textarea><button class="btn ghost" data-act="rf-save">Save reflection</button>`;
   $('#rf-text').focus();
 };
 
@@ -319,20 +352,18 @@ ACT['rhythm-day'] = el => {
     ${body}${k === dkey() ? '<div class="btn-row" style="margin-top:16px"><a class="btn ghost small" href="#/today">Go to Today</a></div>' : ''}`, { label: fmt.long(date) });
 };
 function viewCircle() {
-  const last = latestAssessment(), vals = {}, wants = {};
+  const last = latestAssessment(), vals = {}, wants = {}, wantSet = !!last && last.wantSet !== false;
   if (last) AREAS.forEach(a => { const r = last.ratings[a.id] || { now: 3, want: 4 }; vals[a.id] = r.now / 5; wants[a.id] = r.want / 5; });
-  const gaps = last ? AREAS.map(a => ({ a, now: last.ratings[a.id].now, want: last.ratings[a.id].want }))
-    .filter(g => g.want > g.now).sort((x, y) => (y.want - y.now) - (x.want - x.now) || x.now - y.now).slice(0, 3) : [];
-  const html = `${pageHead('My Circle of Health', 'Eight areas of self-care surround what matters most to you. The filled petal shows where you are now, and the dashed line shows where you would like to be.')}
-   <div class="circle-stage">${rosetteSVG({ values: vals, wants: last ? wants : null, labels: true, center: 'label', id: 'circle-ros', title: 'My Circle of Health ratings. Select a petal to open that area.' })}</div>
-   ${last ? '<div class="legend"><span><i class="l-now"></i>Where I am now</span><span><i class="l-want"></i>Where I want to be</span></div>' : ''}
-   <div class="btn-row" style="justify-content:center"><a class="btn primary" href="#/circle/assess">${last ? 'Update my ratings' : 'Rate each area (1 minute)'}</a><a class="btn ghost" href="#/why">My why</a></div>
-   ${last ? `<p class="small faint" style="text-align:center;margin-top:10px">Last rated ${esc(fmt.medium(new Date(last.at)))}</p>` : ''}
-   ${gaps.length ? `<section class="block"><h2>Biggest opportunities</h2><div class="gap-list">${gaps.map(g => `<a class="gap-item" href="#/circle/area/${g.a.id}" style="--pc:${areaColor(g.a)}"><span><b>${esc(g.a.name)}</b><br><span class="small muted">Now ${g.now}, hoping for ${g.want}</span></span>${icon('chev')}</a>`).join('')}</div></section>` : ''}
+  const rings = (CFG.circleStyle || 'rings') === 'rings';
+  const html = `${pageHead('My Circle of Health', wantSet ? 'Eight areas of self-care surround what matters most to you. The filled petal shows where you are now, and the dashed line shows where you would like to be.' : 'Eight areas of self-care surround what matters most to you. Each filled petal shows where you are now.')}
+   <div class="circle-stage">${rosetteSVG({ values: vals, wants: wantSet ? wants : null, labels: true, rings, center: 'label', id: 'circle-ros', title: 'My Circle of Health ratings. Select a petal to open that area.' })}</div>
+   ${wantSet ? '<div class="legend"><span><i class="l-now"></i>Where I am now</span><span><i class="l-want"></i>Where I want to be</span></div>' : ''}
+   <div class="btn-row" style="justify-content:center"><a class="btn primary" href="#/reflect">${last ? 'Revisit my Circle' : 'Rate each area'}</a><a class="btn ghost" href="#/why">My why</a></div>
+   ${last ? `<p class="small faint" style="text-align:center;margin-top:10px">Last reflection ${esc(fmt.medium(new Date(last.at)))}.${wantSet ? '' : ' <a href="#/circle/assess">Add where you want to be</a>'}</p>` : ''}
+   <section class="block">${focusBlock()}</section>
    <section class="block" id="rhythm">${rhythmBlock()}</section>
    ${S.assessments.length > 1 ? `<section class="block"><h2>Ratings over time</h2><div class="spark-grid">${AREAS.map(a => `<div class="spark"><b>${esc(a.name)}</b>${sparkline(S.assessments.map(x => x.ratings[a.id].now), areaColor(a))}</div>`).join('')}</div></section>` : ''}
-   <section class="block"><h2>All areas</h2><ul class="rows">${AREAS.map(a => areaRow(a, last)).join('')}</ul></section>
-   <section class="block"><h2>Beyond self-care</h2><p class="muted">In the Circle of Health, self-care is held by two outer rings: professional care and community. When self-care isn’t enough, SCU Health clinicians can partner with you.</p><a class="btn ghost" href="#/care">Find care at SCU Health</a></section>`;
+   <section class="block"><h2>All areas</h2><ul class="rows">${AREAS.map(a => areaRow(a, last)).join('')}</ul></section>`;
   return { title: 'My Circle', html, mount(root) { bloom($('#circle-ros', root)); } };
 }
 
@@ -387,8 +418,8 @@ function segHTML(area, kind, val, first) {
 }
 function viewAssess() {
   const last = latestAssessment();
-  if (!ASSESS) { ASSESS = {}; AREAS.forEach(a => { const r = last && last.ratings[a.id]; ASSESS[a.id] = { now: r ? r.now : null, want: r ? r.want : null }; }); }
-  const html = `${backLink('circle', 'My Circle')}${pageHead('How are things in each area?', 'There are no right answers. Rate where you are now, then where you would like to be, from 1 (struggling) to 5 (thriving).')}
+  if (!ASSESS) { ASSESS = {}; AREAS.forEach(a => { const r = last && last.ratings[a.id]; ASSESS[a.id] = { now: r ? r.now : null, want: r && last.wantSet !== false ? r.want : null }; }); }
+  const html = `${backLink('circle', 'My Circle')}${pageHead('How are things in each area?', 'There are no right answers. Rate where you are now, then where you would like to be, from 1 (struggling) to 5 (thriving).')}<p class="nojudge">${esc(C.noJudgment)}</p>
    ${AREAS.map(a => rateArea(a, [{ kind: 'now', value: ASSESS[a.id].now, act: 'seg' }, { kind: 'want', value: ASSESS[a.id].want, act: 'seg' }])).join('')}
    <div class="btn-row" style="margin-top:24px"><button class="btn primary" data-act="assess-save">Save my Circle</button><a class="btn quiet" href="#/circle" data-act="assess-cancel">Cancel</a></div>`;
   return { title: 'Rate my areas', html };
@@ -402,20 +433,23 @@ ACT['assess-save'] = () => {
     if (!r.now) { toast(`Rate “now” for ${a.name} to save`); return; }
     ratings[a.id] = { now: r.now, want: r.want || r.now };
   }
-  S.assessments.push({ at: new Date().toISOString(), ratings });
+  S.assessments.push({ at: new Date().toISOString(), wantSet: true, ratings }); S.lastReflection = new Date().toISOString();
   ASSESS = null; save(); toast('Your Circle is updated'); go('circle');
 };
 
 function viewWhy() {
-  const p = S.profile;
-  const html = `${pageHead('What do you want your health for?', 'Whole health starts here. Your answer sits at the center of your Circle and greets you on Today.')}
+  const p = S.profile, r = rootsState(), hist = r.history.slice().reverse();
+  const html = `${pageHead('What do you want your health for?', 'What matters most to you? What do you live for? Your answer sits at the center of your Circle and greets you on Today.')}
    <div class="chips" role="group" aria-label="Things that matter">${C.whyChips.map(c => `<button class="chip" aria-pressed="${p.whyChips.includes(c)}" data-act="why-chip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
    <label class="field"><span>In your own words</span><textarea id="why-text" placeholder="For example: I want the energy to keep up with my grandkids and feel calm at work.">${esc(p.whyText)}</textarea></label>
-   <h2 style="margin-top:30px">Go deeper (optional)</h2>
-   ${C.mapPrompts.map(m => `<label class="field"><span>${esc(m.label)}</span><textarea data-map="${m.id}" style="min-height:72px">${esc((p.map || {})[m.id] || '')}</textarea></label>`).join('')}
-   <div class="btn-row"><button class="btn primary" data-act="why-save">Save</button><button class="btn ghost" data-act="meditate" data-id="whatmatters">Reflect with a 7-minute meditation</button></div>`;
+   <div class="btn-row"><button class="btn primary" data-act="why-save">Save</button><button class="btn ghost" data-act="meditate" data-id="whatmatters">Reflect with a 7-minute meditation</button></div>
+   <section class="block"><h2>Roots</h2><p class="muted">Peel back the layers to find what’s underneath. One layer at a time is plenty.</p>
+     ${r.layers.length ? `<ol class="roots-list">${r.layers.map(l => `<li><span class="small muted">${esc(l.q)}</span><span class="serif">${esc(l.a)}</span></li>`).join('')}</ol>` : ''}
+     ${whyLine() ? (r.done ? '<p class="small muted">You’ve gone three layers deep. Your why will come up again at your monthly revisit.</p>' : rootsCardHTML()) : '<p class="small muted">Add your why above to begin.</p>'}</section>
+   ${hist.length ? `<section class="block"><h2>Your why over time</h2><p class="muted small">Your why is allowed to change. Each version is kept here.</p><ul class="why-history">${hist.map(h => `<li><span class="small faint">${esc(fmt.medium(new Date(h.at)))}</span><span class="serif">${esc(h.text)}</span></li>`).join('')}</ul></section>` : ''}`;
   return { title: 'My why', html };
 }
+
 ACT['why-chip'] = el => {
   const v = el.dataset.v, arr = S.profile.whyChips, i = arr.indexOf(v);
   if (i >= 0) arr.splice(i, 1); else arr.push(v);
@@ -425,7 +459,7 @@ ACT['why-save'] = () => {
   S.profile.whyText = ($('#why-text').value || '').trim();
   S.profile.map = S.profile.map || {};
   $$('[data-map]').forEach(t => { S.profile.map[t.dataset.map] = t.value.trim(); });
-  save(); toast('Saved. This is your center.'); go('today');
+  recordWhyVersion(whyLine()); save(); toast('Saved. This is your center.'); go('today');
 };
 
 function viewPractices() {
@@ -520,6 +554,7 @@ function orbSVG() {
 function breathRun(extra = false) {
   if (!BR) return;
   const P = BR.P;
+  Voice.preload(P.phases.flatMap(ph => [ph.cue, ph.label]).concat(['Let’s breathe together. Follow the light.', 'Nice work. Notice how you feel.']));
   BR.im.body.innerHTML = `<p class="breath-round" id="br-round">&nbsp;</p>
    <div class="breath-stage">${P.shape === 'square' ? squareSVG() : orbSVG()}<div class="breath-readout"><div><div class="breath-phase" id="br-phase">Get ready</div><div class="breath-count num" id="br-count"></div></div></div></div>
    <p class="breath-cue" id="br-cue">Settle in. We’ll begin in a moment.</p>
@@ -639,6 +674,7 @@ let GR = 0;
 function openGrounding() {
   if (BR) stopBreath(false);
   if (!IM) openImmersive({ title: '5-4-3-2-1 grounding' }); else setText($('.im-title', IM.el), '5-4-3-2-1 grounding');
+  Voice.preload(GROUND.map(g => g[2]).concat(['You are here, in this moment.']));
   GR = 0; groundStep();
 }
 function groundStep() {
@@ -664,7 +700,8 @@ function openMeditation(id) {
   const m = MED[id]; if (!m) return;
   Sound.unlock();
   const im = openImmersive({ title: `${m.title}, ${m.minutes} minutes`, onClose: () => stopMeditation(true) });
-  MP = { m, dur: m.minutes * 60, elapsed: 0, last: performance.now(), paused: false, idx: 0, timer: 0, sound: S.settings.sound || 'rain', logged: false, im };
+  MP = { m, dur: m.minutes * 60, elapsed: 0, last: performance.now(), paused: false, idx: 0, timer: 0, sound: 'none', logged: false, im };
+  Voice.preload(m.lines.map(l => l[1]));
   const opts = [['none', 'Silence']].concat(C.sounds.map(s => [s.id, s.name]));
   im.body.innerHTML = `<svg class="med-ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="prog" id="mp-prog" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
    <div class="med-line" id="mp-line" aria-live="polite">${esc(m.lines[0][1])}</div>
@@ -770,24 +807,46 @@ ACT['sp-sound'] = el => {
 };
 
 /* ================= LEARN ================= */
-let LEARN_FILTER = 'all';
+function triedMap() {
+  const m = {};
+  for (const k in S.log) (S.log[k].skills || []).forEach(id => { if (!SKILL[id]) return; if (!m[id]) m[id] = { n: 0, last: k }; m[id].n++; if (k > m[id].last) m[id].last = k; });
+  return m;
+}
+function skillOfDay(d = new Date()) { return C.skills[(dayOfYear(d) * 7 + d.getFullYear()) % C.skills.length]; }
+function skillCard(s, t) {
+  const a = AREA[s.area];
+  return `<a class="skill-card" href="#/learn/${s.id}" style="--pc:${areaColor(a)}"><span class="sc-top"><span class="tag"><span class="dot"></span>${esc(a.short)}</span><span class="sc-min">${s.minutes} min</span></span><b>${esc(s.title)}</b><span class="sc-root">Rooted in ${esc(s.rooted)}</span>${t ? `<span class="sc-tried">${icon('check')}Tried ${t.n === 1 ? 'once' : t.n + ' times'}</span>` : ''}</a>`;
+}
 function viewLearn() {
-  const f = LEARN_FILTER, list = C.skills.filter(s => f === 'all' || s.area === f);
-  const html = `${pageHead('Learn', 'Small skills for every part of your well-being, drawn from the disciplines SCU teaches. Most take five minutes or less.')}
-   <div class="filter" role="radiogroup" aria-label="Filter by area"><button class="chip" role="radio" aria-checked="${f === 'all'}" data-act="learn-filter" data-v="all">All</button>${AREAS.map(a => `<button class="chip" role="radio" aria-checked="${f === a.id}" data-act="learn-filter" data-v="${a.id}" style="--pc:${areaColor(a)}"><span class="dot"></span>${esc(a.short)}</button>`).join('')}</div>
-   <ul class="rows">${list.map(skillRow).join('')}</ul>
+  const tried = triedMap(), total = C.skills.length, n = Object.keys(tried).length, sod = skillOfDay(), sa = AREA[sod.area];
+  const recent = Object.entries(tried).sort((x, y) => y[1].last.localeCompare(x[1].last)).slice(0, 4).map(([id]) => SKILL[id]);
+  const html = `${pageHead('Learn', 'Small skills for every part of your well-being, drawn from the disciplines SCU teaches.')}
+   <a class="sod" href="#/learn/${sod.id}" style="--pc:${areaColor(sa)}"><span class="sod-main"><span class="sod-kicker">${icon('sparkle')}Skill of the day</span><span class="sod-title">${esc(sod.title)}</span><span class="sod-meta">${esc(sa.name)}, ${sod.minutes} min${tried[sod.id] ? ', tried before' : ''}</span><span class="sod-step">${esc(sod.steps[0])}</span><span class="btn gold small">Try it</span></span>${areaGlyph(sod.area, 96)}</a>
+   <section class="block"><div class="block-head"><h2>Your progress</h2><span class="hint">${n} of ${total} tried</span></div><div class="prog-bar" role="img" aria-label="${n} of ${total} skills tried"><span style="width:${Math.round(n / total * 100)}%"></span></div>
+     ${recent.length ? `<div class="chips tried-chips">${recent.map(s => `<a class="chip" href="#/learn/${s.id}" style="--pc:${areaColor(AREA[s.area])}"><span class="dot"></span>${esc(s.title)}</a>`).join('')}</div>` : '<p class="small muted" style="margin-top:10px">Try a skill and it will show up here.</p>'}</section>
+   <section class="block"><h2>Browse by area</h2><div class="area-grid">${AREAS.map(ar => { const list = C.skills.filter(s => s.area === ar.id), t = list.filter(s => tried[s.id]).length; return `<a class="area-card" href="#/learn/area/${ar.id}" style="--pc:${areaColor(ar)}">${areaGlyph(ar.id, 44)}<b>${esc(ar.name)}</b><span>${list.length} skills${t ? `, ${t} tried` : ''}</span></a>`; }).join('')}</div>
+     <a class="btn ghost" href="#/learn/area/all">See all ${total} skills</a></section>
    <section class="block"><h2>About Whole Health</h2><p class="muted">How SCU defines whole health, and how this app puts the Empower, Equip and Treat model into practice.</p><a class="btn ghost" href="#/about">Read about Whole Health</a></section>`;
   return { title: 'Learn', html };
 }
-ACT['learn-filter'] = el => { LEARN_FILTER = el.dataset.v; render({ keepScroll: true }); };
+function viewLearnArea({ id }) {
+  const all = id === 'all', a = AREA[id];
+  if (!all && !a) return viewLearn();
+  const list = all ? C.skills : C.skills.filter(s => s.area === id), tried = triedMap();
+  const head = all ? pageHead('All skills', `${list.length} small skills across the eight areas of the Circle of Health.`)
+    : `<div class="area-hero">${areaGlyph(id, 84)}<div><h1 style="margin:0 0 6px">${esc(a.name)}</h1><p class="muted" style="margin:0">${esc(a.explain || a.desc)}</p></div></div>`;
+  return { title: all ? 'All skills' : a.name, html: `${backLink('learn', 'Learn')}${head}<div class="skill-grid">${list.map(s => skillCard(s, tried[s.id])).join('')}</div>` };
+}
 function viewSkill({ id }) {
   const s = SKILL[id]; if (!s) return viewLearn();
-  const a = AREA[s.area], done = (peekLog().skills || []).includes(id);
+  const a = AREA[s.area], done = (peekLog().skills || []).includes(id), tr = triedMap()[id];
   const html = `${backLink('learn', 'Learn')}
    <div style="--pc:${areaColor(a)}"><p class="tag" style="margin:10px 0 0"><span class="dot"></span>${esc(a.name)}, ${s.minutes} min</p><h1>${esc(s.title)}</h1><p class="muted">Rooted in ${esc(s.rooted)}</p>
    <ol class="skill-steps">${s.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
    <div class="why-box"><h2>Why it helps</h2><p>${esc(s.why)}</p></div>
    ${s.caution ? `<p class="caution"><b>Take care:</b> ${esc(s.caution)}</p>` : ''}
+   ${(s.sources || []).length ? `<p class="small muted" style="margin-top:14px">Research: ${s.sources.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('; ')}</p>` : ''}
+   ${tr ? `<p class="small faint">You’ve tried this ${tr.n === 1 ? 'once' : tr.n + ' times'}, most recently ${esc(fmt.short(fromKey(tr.last)))}.</p>` : ''}
    <div class="btn-row" style="margin-top:22px"><button class="btn primary" data-act="skill-done" data-id="${id}" ${done ? 'disabled' : ''}>${done ? 'Done today' : 'I did this today'}</button><button class="btn ghost" data-act="skill-practice" data-id="${id}">Make it a daily practice</button></div>
    <p class="small faint" style="margin-top:24px">General wellness information, not medical advice. Talk with a clinician about symptoms or health conditions.</p>`;
   return { title: s.title, html };
@@ -814,6 +873,7 @@ function viewCare() {
      <ul class="contact-list"><li>${icon('pin')}<span>${esc(c.address)}<br><a href="${esc(c.mapUrl)}" target="_blank" rel="noopener">Get directions</a></span></li>
        <li>${icon('phone')}<a href="tel:${esc(c.phone.replace(/[^\d+]/g, ''))}">${esc(c.phone)}</a></li><li>${icon('clock')}<span>${esc(c.hours)}</span></li></ul>
      <div class="btn-row"><a class="btn primary" href="${esc(c.appointmentUrl)}" target="_blank" rel="noopener">Request an appointment</a><a class="btn ghost" href="#/care/snapshot">Bring my Circle to a visit</a></div></section>
+   <section class="block"><h2>Community</h2><a class="grove-teaser" href="#/grove">${icon('leaf')}<span class="row-main"><span class="row-title">Grove <span class="badge light">In development</span></span><span class="row-sub">A small, invite-only space to encourage each other and share what’s helping.</span></span>${icon('chev', 'chev')}</a></section>
    <section class="block"><h2>Services</h2><ul class="rows">${C.services.map(serviceRow).join('')}</ul></section>
    ${crisisBlock()}
    <section class="block"><h2>Learn with SCU</h2><p class="muted">Turn an interest in whole health into a calling.</p><ul class="rows program-list">${C.programs.map(p => `<li><a class="row" href="${esc(p.url)}" target="_blank" rel="noopener"><span class="row-main"><span class="row-title">${esc(p.name)}</span></span>${icon('external', 'chev')}</a></li>`).join('')}</ul></section>`;
@@ -832,6 +892,7 @@ function viewSnapshot() {
   const html = `<div class="no-print">${backLink('care', 'Find care')}</div>
    <article class="snapshot"><header class="page-head">${scuLogo('tagline', 'snapshot-logo')}<p class="faint small">${esc(CFG.appName)}, prepared ${esc(fmt.medium(new Date()))}</p><h1>${S.profile.name ? esc(S.profile.name) + '’s' : 'My'} whole health snapshot</h1><p class="muted">Share this with your clinician so your visit starts with what matters to you.</p></header>
    <section class="block"><h2>What I want my health for</h2><p class="why-text">${esc(whyLine() || 'Not written yet.')}</p>${C.mapPrompts.map(m => (S.profile.map || {})[m.id] ? `<p><b>${esc(m.label)}</b><br>${esc(S.profile.map[m.id])}</p>` : '').join('')}</section>
+   ${S.focus && AREA[S.focus.area] ? `<section class="block"><h2>My focus</h2><p><b>${esc(AREA[S.focus.area].name)}</b>${S.focus.stepName ? `<br>Small step: ${esc(S.focus.stepName)}` : ''}${S.focus.support ? `<br>Why it matters: ${esc(S.focus.support)}` : ''}</p></section>` : ''}
    <section class="block"><h2>My Circle of Health</h2>${last ? `<table class="approach"><thead><tr><th>Area</th><th>Now</th><th>Hoping for</th></tr></thead><tbody>${AREAS.map(a => `<tr><td>${esc(a.name)}</td><td>${last.ratings[a.id].now} of 5</td><td>${last.ratings[a.id].want} of 5</td></tr>`).join('')}</tbody></table><p class="small faint">Rated ${esc(fmt.medium(new Date(last.at)))}</p>` : '<p class="muted">Not rated yet.</p>'}</section>
    <section class="block"><h2>The last two weeks</h2><ul><li>Daily practices completed: ${possible ? Math.round(doneCount / possible * 100) + '%' : 'none set up'}</li><li>Check-ins: ${checkins.length}${avgMood ? `, average mood ${avgMood} of 5` : ''}</li><li>Calm practice: ${Math.round(calmMin)} minutes</li></ul></section>
    <section class="block"><h2>My daily practices</h2>${S.practices.length ? `<ul>${S.practices.map(p => `<li>${esc(p.name)} (${esc((AREA[p.area] || {}).name || '')})</li>`).join('')}</ul>` : '<p class="muted">None yet.</p>'}</section>
@@ -845,14 +906,16 @@ ACT.print = () => window.print();
 function viewJournal() {
   const items = S.journal.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const html = `${pageHead('Reflections', 'A private place for what you notice. Your words stay on this device.')}
-   <label class="field"><span>${esc(reflectionPrompt())}</span><textarea id="jr-text" placeholder="Write as much or as little as you like."></textarea></label><button class="btn primary" data-act="jr-save">Save reflection</button>
-   <section class="block">${items.length ? items.map(j => `<article class="panel" style="margin-bottom:12px"><p class="small faint" style="margin:0 0 6px">${esc(fmt.long(new Date(j.at)))}${j.prompt ? `. ${esc(j.prompt)}` : ''}</p><p class="serif" style="font-size:var(--fs-18);margin:0 0 6px">${esc(j.text)}</p><button class="btn quiet small" data-act="jr-del" data-id="${esc(j.id)}">Delete</button></article>`).join('') : '<p class="muted">Your reflections will appear here.</p>'}</section>`;
+   <div class="prompt-row"><label for="jr-text" id="jr-prompt">${esc(currentPrompt())}</label><button class="btn quiet small" data-act="new-prompt" data-target="jr-prompt">${icon('refresh')}New prompt</button></div>
+   <textarea id="jr-text" placeholder="Write as much or as little as you like."></textarea><button class="btn primary" data-act="jr-save" style="margin-top:12px">Save reflection</button>
+   <section class="block">${items.length ? items.map(j => `<article class="panel journal-entry"><p class="small faint" style="margin:0 0 6px">${esc(fmt.long(new Date(j.at)))}${j.prompt ? `. ${esc(j.prompt)}` : ''}</p><p class="serif" style="font-size:var(--fs-18);margin:0 0 6px">${esc(j.text)}</p>${deeperList(j)}
+     <div class="btn-row">${deeperControls(j)}<button class="btn quiet small" data-act="jr-del" data-id="${esc(j.id)}">Delete</button></div></article>`).join('') : '<p class="muted">Your reflections will appear here.</p>'}</section>`;
   return { title: 'Reflections', html };
 }
 ACT['jr-save'] = () => {
   const t = ($('#jr-text').value || '').trim();
   if (!t) { toast('Write a few words first'); return; }
-  S.journal.push({ id: uuid(), day: dkey(), at: new Date().toISOString(), prompt: reflectionPrompt(), text: t });
+  S.journal.push({ id: uuid(), day: dkey(), at: new Date().toISOString(), prompt: ($('#jr-prompt') || {}).textContent || currentPrompt(), text: t });
   const L = dayLog(); if (!L.reflection) L.reflection = t;
   save(); toast('Reflection saved'); render();
 };
@@ -910,7 +973,7 @@ ACT.erase = () => openSheet(`<h2>Erase everything?</h2><p class="muted">This del
 ACT['erase-confirm'] = () => {
   closeSheet();
   if (MODE === 'demo') { S = buildDemoState(); saveNow(); toast('Sample data reset'); go('today'); return; }
-  Store.remove(KEYS.real); S = freshState(); saveNow(); bloomedToday = false; toast('Erased'); go('onboarding');
+  Store.remove(KEYS.real); S = freshState(); saveNow(); bloomedToday = false; resetOB(); toast('Erased'); go('onboarding');
 };
 ACT['enter-demo'] = () => enterDemo('today');
 ACT['exit-demo'] = () => exitDemo();
@@ -944,65 +1007,4 @@ function viewPrivacy() {
   return { title: 'Privacy', html };
 }
 
-/* ================= ONBOARDING ================= */
-const OB = { step: 0, name: '', chips: [], text: '', ratings: {}, picks: [] };
-function obSuggestions() {
-  const rated = Object.keys(OB.ratings).length === 8;
-  const order = rated ? AREAS.slice().sort((a, b) => OB.ratings[a.id] - OB.ratings[b.id]) : AREAS.slice();
-  const out = [];
-  order.slice(0, rated ? 4 : 8).forEach(a => C.practices.filter(p => p.area === a.id).slice(0, rated ? 2 : 1).forEach(p => out.push(p)));
-  return out;
-}
-function viewOnboarding() {
-  const s = OB.step, steps = 4;
-  const prog = `<div class="ob-steps" aria-hidden="true">${Array.from({ length: steps }, (_, i) => `<span class="${i < s ? 'is-done' : i === s ? 'is-now' : ''}"></span>`).join('')}</div>`;
-  let body = '';
-  if (s === 0) body = `${scuLogo('stacked', 'ob-logo')}
-    <div class="ob-ros">${rosetteSVG({ values: { mind: .8, body: .7, surroundings: .55, relationships: .9, food: .6, rest: .75, skills: .5, spirit: .85 }, id: 'ob-ros', interactive: false, title: 'The Circle of Health' })}</div>
-    <h1 class="display">Whole health starts with what matters to you.</h1>
-    <p class="lede">A few minutes a day to notice and care for every part of your well-being: body, mind and spirit.</p>
-    <label class="field"><span>What should we call you? (optional)</span><input type="text" id="ob-name" maxlength="40" value="${esc(OB.name)}" placeholder="First name or nickname"></label>`;
-  if (s === 1) body = `<p class="flow-kicker">Step 1 of 3</p><h1>What do you want your health for?</h1><p class="lede">Choose any that fit, or write your own. This becomes the center of your Circle.</p>
-    <div class="chips">${C.whyChips.map(c => `<button class="chip" aria-pressed="${OB.chips.includes(c)}" data-act="ob-chip" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    <label class="field"><span>In your own words</span><textarea id="ob-text" placeholder="For example: I want the energy to keep up with my kids and feel calm at work.">${esc(OB.text)}</textarea></label>`;
-  if (s === 2) body = `<p class="flow-kicker">Step 2 of 3</p><h1>How are things right now?</h1><p class="lede">Rate each area from 1, struggling, to 5, thriving. Go with your gut. There are no right answers, and you can change these anytime.</p>
-    ${AREAS.map(a => rateArea(a, [{ kind: 'now', value: OB.ratings[a.id] || null, act: 'ob-rate' }])).join('')}`;
-  if (s === 3) body = `<p class="flow-kicker">Step 3 of 3</p><h1>Pick up to three daily practices</h1><p class="lede">Small and repeatable wins. ${Object.keys(OB.ratings).length === 8 ? 'These start with the areas you rated lowest.' : 'Here are a few good places to start.'}</p>
-    <div class="chips">${obSuggestions().map(p => `<button class="chip" aria-pressed="${OB.picks.includes(p.id)}" data-act="ob-pick" data-v="${p.id}" style="--pc:${areaColor(AREA[p.area])}"><span class="dot"></span>${esc(p.name)}</button>`).join('')}</div>`;
-  const actions = s === 0
-    ? '<button class="btn quiet" data-act="enter-demo">Explore with sample data</button><button class="btn primary" data-act="ob-next">Get started</button>'
-    : `<button class="btn quiet" data-act="ob-back">Back</button><span class="btn-row">${s === 2 ? `<span class="ob-count" id="ob-count" aria-live="polite">${Object.keys(OB.ratings).length} of 8 rated</span><button class="btn quiet" data-act="ob-skip">Skip</button>` : ''}<button class="btn primary" data-act="ob-next">${s === 3 ? 'Start my day' : 'Continue'}</button></span>`;
-  return { title: 'Welcome', html: `<div class="ob">${prog}${body}<div class="ob-actions${s === 2 ? ' is-sticky' : ''}">${actions}</div></div>`, mount(root) { if (s === 0) bloom($('#ob-ros', root)); } };
-}
-function obCapture() { const n = $('#ob-name'); if (n) OB.name = n.value.trim(); const t = $('#ob-text'); if (t) OB.text = t.value.trim(); }
-ACT['ob-next'] = () => {
-  obCapture();
-  if (OB.step === 2) {
-    const n = Object.keys(OB.ratings).length;
-    if (n > 0 && n < 8) {
-      const first = AREAS.find(a => !OB.ratings[a.id]);
-      toast(`Rate ${first.name} too, or tap Skip`);
-      const el = document.querySelector(`[data-rate-area="${first.id}"]`);
-      if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
-      return;
-    }
-  }
-  if (OB.step < 3) { OB.step++; render(); } else finishOnboarding();
-};
-ACT['ob-back'] = () => { obCapture(); OB.step = Math.max(0, OB.step - 1); render(); };
-ACT['ob-skip'] = () => { OB.ratings = {}; OB.step = 3; render(); };
-ACT['ob-chip'] = el => { const v = el.dataset.v, i = OB.chips.indexOf(v); if (i >= 0) OB.chips.splice(i, 1); else OB.chips.push(v); el.setAttribute('aria-pressed', String(i < 0)); };
-ACT['ob-rate'] = el => { OB.ratings[el.dataset.area] = +el.dataset.v; selectInGroup(el); growTo(el); setText('#ob-count', `${Object.keys(OB.ratings).length} of 8 rated`); };
-ACT['ob-pick'] = el => {
-  const v = el.dataset.v, i = OB.picks.indexOf(v);
-  if (i >= 0) { OB.picks.splice(i, 1); el.setAttribute('aria-pressed', 'false'); return; }
-  if (OB.picks.length >= 3) { toast('Three is a great start. You can add more later.'); return; }
-  OB.picks.push(v); el.setAttribute('aria-pressed', 'true');
-};
-function finishOnboarding() {
-  S.onboarded = true; S.createdAt = new Date().toISOString();
-  S.profile.name = OB.name; S.profile.whyChips = OB.chips.slice(); S.profile.whyText = OB.text;
-  if (Object.keys(OB.ratings).length === 8) S.assessments.push({ at: new Date().toISOString(), ratings: Object.fromEntries(AREAS.map(a => [a.id, { now: OB.ratings[a.id], want: Math.min(5, OB.ratings[a.id] + 1) }])) });
-  OB.picks.forEach(id => { const p = LIB[id]; if (p && !S.practices.some(x => x.id === id)) S.practices.push({ id, area: p.area, name: p.name, createdAt: new Date().toISOString() }); });
-  saveNow(); renderShell(); go('today');
-}
+/* Onboarding now lives in reflect.js. */

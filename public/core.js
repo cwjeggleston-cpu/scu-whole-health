@@ -1,7 +1,7 @@
 'use strict';
 /* SCU Whole Health — core: config, state, utilities, router, sound, shared components. */
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '2.0.0';
 
 /* ---------- Config ---------- */
 const DEFAULT_CONFIG = {
@@ -20,7 +20,9 @@ const DEFAULT_CONFIG = {
     appointmentUrl: 'https://scuhealth.org/contact/', servicesUrl: 'https://scuhealth.org/services/',
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=16200+Amber+Valley+Drive+Whittier+CA+90604'
   },
-  reviewer: { demoName: 'Zia', fastForwardSec: 30 }
+  reviewer: { demoName: 'Zia', fastForwardSec: 30 },
+  circleStyle: 'rings',
+  grove: { feedbackEmail: 'JosephEggleston@scuhs.edu' }
 };
 function deepMerge(a, b) {
   const out = Array.isArray(a) ? a.slice() : Object.assign({}, a);
@@ -123,6 +125,8 @@ function freshState() {
     assessments: [],
     journal: [],
     study: { pid: null, consent: null, gad7: [], sessions: [], queue: [], followupDue: null },
+    roots: { layers: [], history: [], nextAt: null, snoozeUntil: null, done: false },
+    focus: null, focusHistory: [], lastReflection: null, snooze: {},
     settings: { theme: 'auto', textSize: 'normal', motion: 'auto', voice: true, chimes: true, haptics: true, pattern: 'box', pace: 4, sound: 'rain' }
   };
 }
@@ -194,6 +198,10 @@ function whyLine() {
 
 /* ---------- Icons (24px line set) ---------- */
 const ICONS = {
+  refresh: '<path d="M20 11a8 8 0 1 0-2.4 5.7"/><path d="M20 4.5V11h-6.5"/>',
+  drop: '<path d="M12 3.5c3.6 4.3 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.4-6.3 6-10.6z"/>',
+  users: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.3A4.6 4.6 0 0 1 21 18.6"/>',
+  share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/>',
   today: '<path d="M3 18.5h18"/><path d="M7 18.5a5 5 0 0 1 10 0"/><path d="M12 5v3"/><path d="M5.4 9.4l2 1.7"/><path d="M18.6 9.4l-2 1.7"/>',
   circle: '<path d="M12 9.4c-1.8-2.7-1.3-5.6 0-6.4 1.3.8 1.8 3.7 0 6.4z"/><path d="M14.6 12c2.7-1.8 5.6-1.3 6.4 0-.8 1.3-3.7 1.8-6.4 0z"/><path d="M12 14.6c1.8 2.7 1.3 5.6 0 6.4-1.3-.8-1.8-3.7 0-6.4z"/><path d="M9.4 12c-2.7 1.8-5.6 1.3-6.4 0 .8-1.3 3.7-1.8 6.4 0z"/><circle cx="12" cy="12" r="2.1"/>',
   calm: '<path d="M3 9h10.5a3 3 0 1 0-3-3"/><path d="M3 13h14.5a3 3 0 1 1-3 3"/><path d="M3 17h5"/>',
@@ -242,9 +250,10 @@ function labelLines(name) {
   if (name.includes(' the ')) { const [x, y] = name.split(' the '); return [x, 'the ' + y]; }
   return [name];
 }
-function rosetteSVG({ values = {}, wants = null, labels = false, center = 'plain', id = '', title = 'Circle of Health', interactive = true } = {}) {
+function rosetteSVG({ values = {}, wants = null, labels = false, rings = false, center = 'plain', id = '', title = 'Circle of Health', interactive = true } = {}) {
+  rings = rings && labels;
   const c = labels ? 220 : 150;
-  const vb = labels ? '-20 18 520 396' : '0 0 300 300';
+  const vb = labels ? (rings ? '-32 14 548 402' : '-20 18 520 396') : '0 0 300 300';
   let petals = '';
   AREAS.forEach((a, i) => {
     const s = petalScale(values[a.id]);
@@ -261,7 +270,7 @@ function rosetteSVG({ values = {}, wants = null, labels = false, center = 'plain
   let lbl = '';
   if (labels) {
     AREAS.forEach((a, i) => {
-      const th = i * Math.PI / 4, r = 152;
+      const th = i * Math.PI / 4, r = rings ? 168 : 152;
       const x = c + r * Math.sin(th), y = c - r * Math.cos(th);
       const sn = Math.sin(th), cs = Math.cos(th);
       const anchor = sn > 0.3 ? 'start' : sn < -0.3 ? 'end' : 'middle';
@@ -277,7 +286,7 @@ function rosetteSVG({ values = {}, wants = null, labels = false, center = 'plain
   const centerText = center === 'label'
     ? `<text class="ros-center-text" text-anchor="middle"><tspan x="${c}" y="${c - 3}">Meaning</tspan><tspan x="${c}" y="${c + 12}">&amp; purpose</tspan></text>` : '';
   return `<svg class="rosette${labels ? ' is-labeled' : ''}" ${id ? `id="${id}"` : ''} viewBox="${vb}" role="img" aria-label="${esc(title)}">
-    <g class="petals">${petals}</g>
+    ${rings ? `<g class="rings" aria-hidden="true"><circle class="ring-self-fill" cx="${c}" cy="${c}" r="142"/><circle class="ring ring-self" cx="${c}" cy="${c}" r="142"/><circle class="ring ring-pro" cx="${c}" cy="${c}" r="147.5"/><circle class="ring ring-com" cx="${c}" cy="${c}" r="153"/></g>` : ''}<g class="petals">${petals}</g>
     <g class="ros-hit" data-act="go" data-to="why" role="link" tabindex="0" aria-label="My why: meaning and purpose">
       <circle class="ros-center-halo" cx="${c}" cy="${c}" r="${cr + 5}"/>
       <circle class="ros-center" cx="${c}" cy="${c}" r="${cr}"/>${centerText}
@@ -667,30 +676,63 @@ const Sound = (() => {
     });
   }
   function bell() { if (ac()) bowlStrike(master, 220, 0.3); }
-  return { startBed, stopBed, chime, bell, unlock: ac, playing: () => !!bed };
+  let vout = null;
+  function voiceOut() { if (!ac()) return null; if (!vout) { vout = ctx.createGain(); vout.gain.value = 1; vout.connect(ctx.destination); } return vout; }
+  return { startBed, stopBed, chime, bell, unlock: ac, ctx: ac, voiceOut, playing: () => !!bed };
 })();
 
-/* ---------- Voice guidance (Web Speech API, device voices) ---------- */
+/* ---------- Voice guidance: recorded natural voice (public/audio/voice), device voice as fallback ---------- */
 const Voice = (() => {
-  const ok = 'speechSynthesis' in window;
-  let voice = null;
+  const tts = 'speechSynthesis' in window;
+  let ttsVoice = null, token = 0, current = null;
+  const buffers = {};
   function pick() {
-    if (!ok) return;
-    const vs = speechSynthesis.getVoices();
-    if (!vs.length) return;
-    const pref = [/Samantha/i, /Ava/i, /Allison/i, /Aria.*Natural/i, /Jenny.*Natural/i, /Google US English/i, /Natural/i];
-    for (const re of pref) { const v = vs.find(x => re.test(x.name) && /^en/i.test(x.lang)); if (v) { voice = v; return; } }
-    voice = vs.find(x => /^en-US/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang)) || null;
+    if (!tts) return;
+    const vs = speechSynthesis.getVoices(); if (!vs.length) return;
+    const pref = [/Aria.*Natural/i, /Jenny.*Natural/i, /Michelle.*Natural/i, /Samantha/i, /Ava/i, /Allison/i, /Google US English/i, /Natural/i];
+    for (const re of pref) { const v = vs.find(x => re.test(x.name) && /^en/i.test(x.lang)); if (v) { ttsVoice = v; return; } }
+    ttsVoice = vs.find(x => /^en-US/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang)) || null;
   }
-  if (ok) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) { speechSynthesis.onvoiceschanged = pick; } }
-  return {
-    available: ok,
-    say(text, rate = 0.9) {
-      if (!ok || !S.settings.voice) return;
-      try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.rate = rate; u.pitch = 1; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
-    },
-    stop() { if (ok) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
-  };
+  if (tts) { pick(); try { speechSynthesis.addEventListener('voiceschanged', pick); } catch (e) { speechSynthesis.onvoiceschanged = pick; } }
+  function key(text) {
+    const s = String(text).trim().replace(/\s+/g, ' '), bytes = new TextEncoder().encode(s);
+    let h = 0x811c9dc5;
+    for (let i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+  function recorded(text) { return typeof VOICE_FILES !== 'undefined' && !!VOICE_FILES[key(text)]; }
+  function load(text) {
+    const k = key(text);
+    if (buffers[k]) return buffers[k];
+    const ctx = Sound.ctx(); if (!ctx) return Promise.resolve(null);
+    buffers[k] = fetch(`audio/voice/${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
+      .then(ab => (ab ? new Promise(res => { try { ctx.decodeAudioData(ab, res, () => res(null)); } catch (e) { res(null); } }) : null))
+      .catch(() => null);
+    return buffers[k];
+  }
+  function preload(list) { if (!S.settings.voice) return; (list || []).forEach(t => { if (t && recorded(t)) load(t); }); }
+  function stop() {
+    token++;
+    if (current) { try { current.stop(); } catch (e) { /* ignore */ } current = null; }
+    if (tts) try { speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  }
+  async function say(text, rate = 0.9) {
+    if (!S.settings.voice || !text) return;
+    stop(); const my = token;
+    if (recorded(text)) {
+      const buf = await load(text);
+      if (my !== token || !S.settings.voice) return;
+      const out = Sound.voiceOut();
+      if (buf && out) {
+        const src = Sound.ctx().createBufferSource(); src.buffer = buf; src.connect(out);
+        src.onended = () => { if (current === src) current = null; };
+        src.start(); current = src; return;
+      }
+    }
+    if (!tts) return;
+    try { const u = new SpeechSynthesisUtterance(text); if (ttsVoice) u.voice = ttsVoice; u.rate = rate; u.pitch = 1; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+  }
+  return { available: true, say, stop, preload, key, recorded };
 })();
 
 /* ---------- Router & actions ---------- */

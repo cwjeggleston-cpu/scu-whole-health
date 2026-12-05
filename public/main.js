@@ -8,21 +8,30 @@ const NAV = [
   { to: 'learn', label: 'Learn', icon: 'learn' },
   { to: 'care', label: 'Care', icon: 'care', rail: 'Find care' }
 ];
-const RAIL_EXTRA = [
+const RAIL = [
+  { to: 'today', label: 'Today', icon: 'today' },
+  { to: 'circle', label: 'My Circle', icon: 'circle' },
+  { to: 'calm', label: 'Calm', icon: 'calm' },
+  { to: 'learn', label: 'Learn', icon: 'learn' },
+  { to: 'grove', label: 'Grove', icon: 'leaf', tag: 'Preview' },
+  { to: 'care', label: 'Find care', icon: 'care' },
   { to: 'study', label: 'Research preview', icon: 'research' },
-  { to: 'journal', label: 'Reflections', icon: 'journal' },
-  { to: 'about', label: 'About Whole Health', icon: 'info' },
-  { to: 'settings', label: 'Settings', icon: 'settings' }
+  { to: 'journal', label: 'Reflections', icon: 'journal' }
 ];
-const NAV_ALIAS = { why: 'circle', practices: 'today', privacy: 'settings' };
+const RAIL_FOOT = [
+  { to: 'settings', label: 'Settings', icon: 'settings' },
+  { to: 'about', label: 'About Whole Health', icon: 'info' }
+];
+const NAV_ALIAS = { why: 'circle', practices: 'today', privacy: 'settings', focus: 'today', reflect: 'circle', grove: 'care' };
 const TOUR = [
-  { to: 'today', title: 'The daily loop', sub: 'Check in, tend petals and read the day’s words.' },
-  { to: 'circle', title: 'My Circle of Health', sub: 'Self-ratings against goals, plus a 12-week rhythm.' },
-  { to: 'calm', title: 'Calm now', sub: 'Crisis-ready box breathing and guided meditation.' },
-  { to: 'study', title: 'Research preview', sub: 'The vicarious massage study portal and participant flow.' },
-  { to: 'study/brief/measures', title: 'Reviewer brief', sub: 'Measures, design, safety and the film spec.' },
-  { to: 'study/dashboard', title: 'Simulated results', sub: 'What the pilot dashboard will show.' },
-  { to: 'care', title: 'Find care', sub: 'The bridge to SCU Health.' }
+  { to: 'today', title: 'Today', sub: 'Check in, tend petals and see your why and focus.' },
+  { to: 'circle', title: 'My Circle', sub: 'Ratings with goals, your focus and a six-week rhythm.' },
+  { to: 'calm', title: 'Calm', sub: 'Box breathing, grounding and guided meditations.' },
+  { to: 'learn', title: 'Learn', sub: 'Skill of the day and research-based skills.' },
+  { to: 'grove', title: 'Grove (preview)', sub: 'The community space, in development.' },
+  { to: 'care', title: 'Find care', sub: 'SCU Health services and a visit snapshot.' },
+  { to: 'study', title: 'Research preview', sub: 'The vicarious massage study and reviewer brief.' },
+  { to: 'journal', title: 'Reflections', sub: 'New prompts and going deeper on past entries.' }
 ];
 
 route('today', viewToday);
@@ -35,6 +44,7 @@ route('calm', viewCalm);
 route('calm/box', () => { setTimeout(() => openBreath({ pattern: 'box' }), 60); return viewCalm(); });
 route('learn', viewLearn);
 route('learn/:id', viewSkill);
+route('learn/area/:id', viewLearnArea);
 route('care', viewCare);
 route('care/snapshot', viewSnapshot);
 route('study', viewStudy);
@@ -46,6 +56,9 @@ route('settings', viewSettings);
 route('about', viewAbout);
 route('privacy', viewPrivacy);
 route('onboarding', viewOnboarding);
+route('focus', viewFocus);
+route('reflect', viewReflect);
+route('grove', viewGrove);
 
 /* ---------- Display ---------- */
 function isDark() {
@@ -64,21 +77,26 @@ function applyDisplay() {
 /* ---------- Shell ---------- */
 function renderShell() {
   const demo = MODE === 'demo';
+  const link = n => `<a class="rail-link" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}${esc(n.label)}${n.tag ? `<span class="rail-tag">${esc(n.tag)}</span>` : ''}</a>`;
   $('#app').innerHTML = `${demo ? `<div class="demo-banner">Reviewer mode, showing sample data for ${esc(CFG.reviewer.demoName)} <button data-act="exit-demo">Exit</button></div>` : ''}
    <header class="topbar"><a class="brand" href="#/today" aria-label="${esc(CFG.appName)}, home">${scuLogo('horizontal')}</a>
      <button class="calm-pill" data-act="breathe" data-pattern="box"><span class="breath-dot"></span>Calm now</button><a class="icon-btn" href="#/settings" aria-label="Settings">${icon('settings')}</a></header>
    <nav class="rail" aria-label="Main"><a class="brand rail-brand" href="#/today" aria-label="${esc(CFG.appName)}, home">${scuLogo('stacked')}<span class="app-name">${esc(CFG.appName.replace(/^SCU\s+/, ''))}</span></a>
-     <div class="rail-nav">${NAV.map(n => `<a class="rail-link" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}${esc(n.rail || n.label)}</a>`).join('')}<div class="rail-sep"></div>${RAIL_EXTRA.map(n => `<a class="rail-link" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}${esc(n.label)}</a>`).join('')}</div>
+     <div class="rail-nav">${RAIL.map(link).join('')}</div>
      <button class="calm-big" data-act="breathe" data-pattern="box"><span class="breath-dot"></span><span>Calm now<small>One minute of box breathing</small></span></button>
-     <div class="rail-foot">General wellness information, not medical advice. In crisis, call or text 988.</div></nav>
+     <div class="rail-foot"><div class="rail-foot-links">${RAIL_FOOT.map(n => `<a data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}${esc(n.label)}</a>`).join('')}</div>General wellness information, not medical advice. In crisis, call or text 988.</div></nav>
    <main id="view" tabindex="-1"></main>
    <aside class="aside" id="aside" aria-label="Share and tour"></aside>
    <nav class="tabbar" aria-label="Main">${NAV.map(n => `<a class="tab" data-nav="${n.to}" href="#/${n.to}">${icon(n.icon)}<span>${esc(n.label)}</span></a>`).join('')}</nav>
    ${demo ? `<button class="tour-pill" data-act="tour-sheet">${icon('sparkle')}Reviewer tour</button>` : ''}`;
 }
+
 function updateNav(path) {
-  const first = path.split('/')[0], key = NAV_ALIAS[first] || first;
-  $$('[data-nav]').forEach(a => { if (a.dataset.nav === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const first = path.split('/')[0], alias = NAV_ALIAS[first];
+  $$('[data-nav]').forEach(a => {
+    const exact = !!a.parentElement.querySelector(`[data-nav="${first}"]`);
+    if (a.dataset.nav === first || (!exact && a.dataset.nav === alias)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
 }
 
 let lastPath = null;
@@ -189,6 +207,12 @@ function buildDemoState() {
     sessions: [demoSession(-10, [64, 58, 30], [36, 31, 62], 'some', 81), demoSession(-7, [55, 50, 34], [30, 29, 66], 'some', 77), demoSession(-3, [49, 44, 41], [27, 24, 70], 'strong', 88)],
     queue: [], followupDue: dkey(addDays(base, CFG.study.followupDays))
   };
+  s.assessments.forEach(a => { a.wantSet = true; });
+  s.lastReflection = s.assessments[s.assessments.length - 1].at; s.onboardPath = 'guided';
+  s.focus = { area: 'rest', support: 'So I have the energy to be present with my kids on weekends.', stepId: 'lightslow', stepName: LIB.lightslow.name, at: addDays(now, -6).toISOString() };
+  s.focusHistory = [{ area: 'mind', support: 'So stress at work stops following me home.', stepId: 'boxbreath', stepName: LIB.boxbreath.name, at: addDays(now, -54).toISOString() }, Object.assign({}, s.focus)];
+  s.roots = { layers: [{ at: addDays(now, -54).toISOString(), q: C.roots.questions[0], a: 'Being present with my kids while they still want me around.' }],
+    history: [{ at: addDays(now, -54).toISOString(), text: 'I want to keep up with my kids.' }, { at: addDays(now, -27).toISOString(), text: s.profile.whyText }], nextAt: dkey(now), snoozeUntil: null, done: false };
   return s;
 }
 function enterDemo(toPath = 'today') {
